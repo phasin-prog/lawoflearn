@@ -2,14 +2,18 @@
 
 @layer base {
   html {
-    font-family: "Sarabun", "Noto Sans Thai", "Tahoma", system-ui, -apple-system, sans-serif;
+    font-family: "IBM Plex Sans Thai", system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
+.font-law {
+  font-family: "Sarabun", "IBM Plex Sans Thai", sans-serif;
+}
+
 .dark body {
-  background-color: #0f172a;
-  color: #f1f5f9;
+  background-color: #111113;
+  color: #F4F4F5;
 }
 
 .pb-safe {

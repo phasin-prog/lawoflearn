@@ -133,3 +133,49 @@ export interface SectionDekaCluster {
   dekaIds: string[];
   coSections: string[];
 }
+
+export interface EssayStepGuide {
+  step: number;
+  title: string;
+  weight: string;
+  goal: string;
+  tips: string[];
+  pitfalls: string[];
+}
+
+export interface WritingConnector {
+  id: string;
+  stage: 'rule' | 'fact' | 'apply' | 'rebut' | 'conclude';
+  label: string;
+  note: string;
+}
+
+export interface PolishDrill {
+  id: string;
+  course: string;
+  plain: string;
+  hint: string;
+  model: string;
+  sections: string[];
+}
+
+export interface LegalGlossaryTerm {
+  id: string;
+  term: string;
+  plainThai: string;
+  category: string;
+  course: string;
+  meaning: string;
+  usageExample: string;
+  relatedTerms: string[];
+  relatedSections: string[];
+  archiveCount: number;
+}
+
+export interface WritingKit {
+  generatedAt: string;
+  essaySteps: EssayStepGuide[];
+  connectors: WritingConnector[];
+  polishDrills: PolishDrill[];
+  glossary: LegalGlossaryTerm[];
+}

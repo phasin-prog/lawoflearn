@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'นิติรามฯ x งานคดี — ระบบติว Pre-Degree ออฟไลน์',
         short_name: 'นิติรามฯ x งานคดี',
         description: 'ระบบติว Pre-Degree นิติศาสตร์ ม.รามคำแหง ผังมาตรากฎหมาย และคลังงานคดีจริง แบบ Zero-API',
-        theme_color: '#1e3a8a',
-        background_color: '#f8fafc',
+        theme_color: '#18181B',
+        background_color: '#FAF9F5',
         display: 'standalone',
         lang: 'th',
         icons: [

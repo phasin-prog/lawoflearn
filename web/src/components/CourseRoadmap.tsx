@@ -1,4 +1,4 @@
-import { BookOpen, CheckCircle2, Flame, Scale } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { RUCourse } from '../types';
 
 interface CourseRoadmapProps {
@@ -20,23 +20,26 @@ export function CourseRoadmap({
   }));
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl bg-gradient-to-br from-blue-900 to-indigo-800 p-4 text-white shadow-md">
-        <div className="flex items-center gap-2 text-amber-300 text-xs font-semibold uppercase tracking-wider">
-          <Scale className="w-4 h-4" />
-          <span>Pre-Degree นิติศาสตร์ ม.รามคำแหง</span>
-        </div>
-        <h2 className="mt-1 text-lg font-bold">แผนที่คอร์สติวเชื่อมคลังงานคดี</h2>
-        <p className="mt-1 text-xs text-blue-100 leading-relaxed">
-          เรียนทีละวิชาตามลำดับชั้นปี กดที่รหัสมาตราสำคัญเพื่ออ่านตัวบท พร้อมดูตัวอย่างภาษากฎหมายจากงานคดีจริง
+    <div className="space-y-7">
+      {/* Editorial Title Block */}
+      <div className="border-b border-[#E6E3DC] dark:border-[#2A2A2F] pb-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24] dark:text-[#E06C75]">
+          Ramkhamhaeng Pre-Degree
+        </p>
+        <h2 className="mt-1 text-xl font-bold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
+          แผนการเรียนนิติศาสตร์
+        </h2>
+        <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+          เลือกวิชาตามชั้นปีเพื่ออ่านมาตราหลักและเทียบดูตัวอย่างจากงานคดีจริง
         </p>
       </div>
 
       {groupedByYear.map(({ year, items }) => (
         <section key={year} className="space-y-3">
-          <h3 className="text-sm font-bold text-slate-600 dark:text-slate-300 px-1">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
             ชั้นปีที่ {year}
           </h3>
+
           <div className="space-y-3">
             {items.map((course) => {
               const hotCount = course.hotSections.length;
@@ -44,87 +47,75 @@ export function CourseRoadmap({
               const pct = hotCount > 0 ? Math.round((masteredCount / hotCount) * 100) : 0;
 
               return (
-                <div
+                <article
                   key={course.code}
-                  className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm"
+                  className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center rounded-lg bg-blue-100 dark:bg-blue-900/50 px-2 py-0.5 text-xs font-bold text-blue-800 dark:text-blue-200">
-                          {course.code}
-                        </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          เทอม {course.semester} • {course.credits} หน่วยกิต
-                        </span>
-                      </div>
-                      <h4 className="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
-                        {course.title}
-                      </h4>
-                      <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                        {course.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Progress Bar */}
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                        ท่องมาตราหลักแล้ว {masteredCount}/{hotCount}
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xs font-bold text-[#8B1E24] dark:text-[#E06C75]">
+                        {course.code}
                       </span>
-                      <span className="font-semibold text-blue-700 dark:text-blue-300">{pct}%</span>
+                      <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                        เทอม {course.semester} · {course.credits} นก.
+                      </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-emerald-500 transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+                    <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+                      {masteredCount}/{hotCount} มาตรา ({pct}%)
+                    </span>
                   </div>
 
-                  {/* Hot sections */}
-                  <div className="mt-3">
-                    <div className="flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 mb-1.5">
-                      <Flame className="w-3.5 h-3.5" />
-                      <span>มาตราออกสอบบ่อย:</span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {course.hotSections.slice(0, 10).map((secId) => {
-                        const [, secNum] = secId.split('-');
-                        const done = masteredIds.has(secId);
-                        return (
-                          <button
-                            key={secId}
-                            onClick={() => onOpenSection(secId)}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-                              done
-                                ? 'bg-emerald-50 border-emerald-300 text-emerald-800 dark:bg-emerald-900/30 dark:border-emerald-700 dark:text-emerald-200'
-                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300 dark:bg-slate-700/60 dark:border-slate-600 dark:text-slate-200'
-                            }`}
-                          >
-                            ม.{secNum}
-                          </button>
-                        );
-                      })}
-                    </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-[#18181B] dark:text-[#F4F4F5]">
+                      {course.title}
+                    </h4>
+                    <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+                      {course.description}
+                    </p>
                   </div>
 
-                  {/* Footer action */}
-                  <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-xs">
-                    <span className="text-slate-500 dark:text-slate-400">
-                      ตัวบท {course.linkedSectionsCount} มาตรา • งานคดี {course.linkedCasesCount} เรื่อง
+                  {/* Thin Progress Bar */}
+                  <div className="h-1 w-full rounded-full bg-[#F3F1EC] dark:bg-[#222226] overflow-hidden">
+                    <div
+                      className="h-full bg-[#8B1E24] dark:bg-[#E06C75] transition-all"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+
+                  {/* Hot Sections */}
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                    {course.hotSections.slice(0, 10).map((secId) => {
+                      const [, secNum] = secId.split('-');
+                      const done = masteredIds.has(secId);
+                      return (
+                        <button
+                          key={secId}
+                          onClick={() => onOpenSection(secId)}
+                          className={`px-2 py-1 rounded-md text-[11px] font-medium border transition ${
+                            done
+                              ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113] dark:border-[#F4F4F5]'
+                              : 'bg-[#FAF9F5] dark:bg-[#222226] border-[#E6E3DC] dark:border-[#2A2A2F] text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]'
+                          }`}
+                        >
+                          ม.{secNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="pt-2.5 border-t border-[#E6E3DC] dark:border-[#2A2A2F] flex items-center justify-between text-[11px]">
+                    <span className="text-[#71717A] dark:text-[#A1A1AA]">
+                      {course.linkedSectionsCount} มาตรา · {course.linkedCasesCount} คดี
                     </span>
                     <button
                       onClick={() => onFilterCasesByCourse(course.code)}
-                      className="inline-flex items-center gap-1 font-semibold text-blue-700 dark:text-blue-300 hover:underline"
+                      className="inline-flex items-center gap-0.5 font-semibold text-[#8B1E24] dark:text-[#E06C75] hover:underline"
                     >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      ดูตัวอย่างคดีจริง
+                      ดูคดีตัวอย่าง
+                      <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </button>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>

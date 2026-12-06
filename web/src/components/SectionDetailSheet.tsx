@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, BookmarkCheck, Briefcase, CheckCircle2, GitBranch, Link2, Save, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Check, Save, X } from 'lucide-react';
 import type { DekaEntry, LawSection, SectionCaseLink, SectionDekaCluster } from '../types';
 import { db } from '../lib/db';
 import { loadCasesBySection, loadDekasBySection, loadDekasIndex, loadSectionById } from '../lib/dataLoader';
@@ -115,78 +115,71 @@ export function SectionDetailSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px]">
+      <div className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#111113] overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B]">
           <div>
-            <span className="text-xs font-bold uppercase text-blue-700 dark:text-blue-400">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24] dark:text-[#E06C75]">
               {section?.code?.toUpperCase() || sectionId.split('-')[0].toUpperCase()}
             </span>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-[#18181B] dark:text-[#F4F4F5]">
               มาตรา {section?.section || sectionId.split('-')[1]}
             </h3>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={toggleMastered}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                 isMastered
-                  ? 'bg-emerald-100 border-emerald-300 text-emerald-800 dark:bg-emerald-900/40 dark:border-emerald-700 dark:text-emerald-200'
-                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113] dark:border-[#F4F4F5]'
+                  : 'bg-white dark:bg-[#18181B] border-[#E6E3DC] dark:border-[#2A2A2F] text-[#52525B] dark:text-[#A1A1AA]'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4" />
-              {isMastered ? 'จำได้แล้ว' : 'ทำเครื่องหมายจำได้'}
+              <Check className="w-3.5 h-3.5" strokeWidth={1.75} />
+              {isMastered ? 'จำได้แล้ว' : 'จำได้'}
             </button>
             <button
               onClick={toggleBookmark}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+              className="p-2 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA]"
               aria-label="บุ๊กมาร์ก"
             >
               {isBookmarked ? (
-                <BookmarkCheck className="w-4 h-4 text-amber-500" />
+                <BookmarkCheck className="w-4 h-4 text-[#8B1E24] dark:text-[#E06C75]" strokeWidth={1.75} />
               ) : (
-                <Bookmark className="w-4 h-4" />
+                <Bookmark className="w-4 h-4" strokeWidth={1.5} />
               )}
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+              className="p-2 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA]"
               aria-label="ปิด"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-5">
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
           {loading ? (
-            <div className="py-10 text-center text-sm text-slate-500">กำลังโหลดตัวบท...</div>
+            <div className="py-12 text-center text-xs text-[#71717A]">กำลังโหลดตัวบท...</div>
           ) : !section ? (
-            <div className="py-10 text-center text-sm text-slate-500">
+            <div className="py-12 text-center text-xs text-[#71717A]">
               ไม่พบข้อมูลมาตรานี้ในฐานข้อมูลชุดปัจจุบัน ({sectionId})
             </div>
           ) : (
             <>
-              {/* Hierarchy tags */}
+              {/* Hierarchy Breadcrumbs */}
               {section.hierarchy.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {section.hierarchy.map((h) => (
-                    <span
-                      key={h}
-                      className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-300"
-                    >
-                      {h}
-                    </span>
-                  ))}
+                <div className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+                  {section.hierarchy.join('  /  ')}
                 </div>
               )}
 
-              {/* Law Text */}
+              {/* Book-Style Law Text */}
               <div
-                className="rounded-2xl bg-blue-50/70 dark:bg-slate-800 border border-blue-100 dark:border-slate-700 p-4 text-slate-900 dark:text-slate-100 leading-relaxed whitespace-pre-line"
+                className="font-law border-l-2 border-[#8B1E24] dark:border-[#E06C75] pl-4 text-[#18181B] dark:text-[#F4F4F5] leading-[1.85] whitespace-pre-line"
                 style={{ fontSize: `${fontSize}px` }}
               >
                 {section.text}
@@ -194,9 +187,8 @@ export function SectionDetailSheet({
 
               {/* Related Sections */}
               {section.relatedSections.length > 0 && (
-                <div>
-                  <h4 className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
-                    <Link2 className="w-3.5 h-3.5 text-blue-600" />
+                <div className="space-y-2">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
                     มาตราเชื่อมโยงในตัวบท
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -204,7 +196,7 @@ export function SectionDetailSheet({
                       <button
                         key={relId}
                         onClick={() => onNavigateSection(relId)}
-                        className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-xs font-semibold text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700"
+                        className="px-2.5 py-1 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
                       >
                         ม.{relId.split('-')[1]}
                       </button>
@@ -215,40 +207,40 @@ export function SectionDetailSheet({
 
               {/* Related Dekas Map */}
               {relatedDekas.length > 0 && (
-                <div>
-                  <h4 className="flex items-center gap-1.5 text-xs font-bold text-blue-800 dark:text-blue-300 mb-2">
-                    <GitBranch className="w-4 h-4" />
-                    ผังคำพิพากษาศาลฎีกาที่เกี่ยวข้อง ({relatedDekas.length} ฎีกา)
+                <div className="space-y-2.5 pt-2 border-t border-[#E6E3DC] dark:border-[#2A2A2F]">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24] dark:text-[#E06C75]">
+                    คำพิพากษาศาลฎีกาที่เกี่ยวข้อง ({relatedDekas.length})
                   </h4>
-                  <div className="space-y-2 border-l-2 border-blue-300 dark:border-blue-700 pl-3 ml-1.5">
+                  <div className="space-y-2">
                     {relatedDekas.map((d) => (
                       <div
                         key={d.id}
-                        className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20 p-3 space-y-1"
+                        className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3.5 space-y-1.5"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded bg-blue-900 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                        <div className="flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">
                             ฎีกาที่ {d.dekaNo}
                           </span>
-                          <span className="text-[10px] font-semibold text-blue-700 dark:text-blue-300">
-                            {d.relationType}
-                          </span>
+                          <span className="text-[#71717A] dark:text-[#A1A1AA]">{d.relationType}</span>
                         </div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">{d.title}</div>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                        <div className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
+                          {d.title}
+                        </div>
+                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
                           {d.holding}
                         </p>
                       </div>
                     ))}
                   </div>
+
                   {coSections.length > 0 && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-slate-500">มาตราพ่วงในฎีกา:</span>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      <span className="text-[11px] text-[#71717A]">มาตราพ่วง:</span>
                       {coSections.map((coId) => (
                         <button
                           key={coId}
                           onClick={() => onNavigateSection(coId)}
-                          className="px-2 py-0.5 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-[11px] font-bold text-amber-800 dark:text-amber-200"
+                          className="px-2 py-0.5 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[11px] font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
                         >
                           {coId.replace('-', ' ม.')}
                         </button>
@@ -259,29 +251,30 @@ export function SectionDetailSheet({
               )}
 
               {/* Real Case Bridge */}
-              <div>
-                <h4 className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300 mb-2">
-                  <Briefcase className="w-4 h-4" />
-                  ตัวอย่างจากงานคดีจริง ({caseLinks.length} ตัวอย่าง)
+              <div className="space-y-2.5 pt-2 border-t border-[#E6E3DC] dark:border-[#2A2A2F]">
+                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+                  ตัวอย่างจากงานคดีจริง ({caseLinks.length})
                 </h4>
                 {caseLinks.length === 0 ? (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-[#71717A]">
                     ยังไม่มีเอกสารคดีที่อ้างถึงมาตรานี้โดยตรงในคลังตัวอย่าง
                   </p>
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     {caseLinks.map((c) => (
                       <div
                         key={c.id}
-                        className="rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/50 dark:bg-amber-950/20 p-3"
+                        className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3.5 space-y-1.5"
                       >
-                        <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-100">
-                          <span className="rounded bg-amber-200/80 dark:bg-amber-800 px-1.5 py-0.5 text-[10px]">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="text-[10px] font-semibold uppercase text-[#8B1E24] dark:text-[#E06C75]">
                             {c.docType}
                           </span>
-                          <span className="truncate">{c.title}</span>
+                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
+                            {c.title}
+                          </span>
                         </div>
-                        <p className="mt-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
                           “{c.excerpt}”
                         </p>
                       </div>
@@ -290,14 +283,16 @@ export function SectionDetailSheet({
                 )}
               </div>
 
-              {/* Personal Note (IndexedDB) */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    โน้ตย่อส่วนตัว (บันทึกในเครื่อง)
+              {/* Personal Note */}
+              <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#2A2A2F] space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+                    บันทึกย่อส่วนตัว
                   </label>
                   {savedNotice && (
-                    <span className="text-xs font-semibold text-emerald-600">บันทึกแล้ว!</span>
+                    <span className="text-xs font-semibold text-[#166534] dark:text-emerald-400">
+                      บันทึกแล้ว
+                    </span>
                   )}
                 </div>
                 <textarea
@@ -305,13 +300,13 @@ export function SectionDetailSheet({
                   onChange={(e) => setNoteText(e.target.value)}
                   rows={3}
                   placeholder="จดหลักกฎหมายย่อ หรือข้อสังเกตจากฎีกา..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3 text-xs text-[#18181B] dark:text-[#F4F4F5] focus:outline-none focus:border-[#8B1E24]"
                 />
                 <button
                   onClick={saveNote}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] px-3.5 py-2 text-xs font-semibold text-white dark:text-[#111113]"
                 >
-                  <Save className="w-3.5 h-3.5" />
+                  <Save className="w-3.5 h-3.5" strokeWidth={1.5} />
                   บันทึกโน้ต
                 </button>
               </div>

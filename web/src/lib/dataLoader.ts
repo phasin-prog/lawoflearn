@@ -7,7 +7,8 @@ import type {
   LegalPhrase,
   SearchDoc,
   SectionCaseLink,
-  SectionDekaCluster
+  SectionDekaCluster,
+  WritingKit
 } from '../types';
 
 const cache = new Map<string, unknown>();
@@ -55,6 +56,10 @@ export function loadDekasIndex(): Promise<DekaEntry[]> {
 
 export function loadDekasBySection(): Promise<Record<string, SectionDekaCluster>> {
   return fetchJson<Record<string, SectionDekaCluster>>('dekas/by-section.json');
+}
+
+export function loadWritingKit(): Promise<WritingKit> {
+  return fetchJson<WritingKit>('writing-kit.json');
 }
 
 export function inferShardForSectionId(sectionId: string): string {
