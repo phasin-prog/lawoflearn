@@ -215,6 +215,13 @@ export interface FamilyBranch {
   nodes: FamilyNode[];
 }
 
+export interface RUExamPattern {
+  yearHint: string;
+  question: string;
+  keySections: string[];
+  answerOutline: string;
+}
+
 export interface SectionFamily {
   id: string;
   title: string;
@@ -232,4 +239,5 @@ export interface SectionFamily {
   totalSections: number;
   linkedDekas: { id: string; dekaNo: string; title: string }[];
   linkedCasesCount: number;
+  ruExamPatterns?: RUExamPattern[];
 }
