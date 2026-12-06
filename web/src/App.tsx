@@ -177,6 +177,10 @@ export function App() {
         onClose={() => setActiveSectionId(null)}
         onNavigateSection={(id) => setActiveSectionId(id)}
         onMasteryChange={refreshMastery}
+        onPracticeSection={(id) => {
+          setActiveSectionId(null);
+          handlePracticeSection(id);
+        }}
       />
     </div>
   );

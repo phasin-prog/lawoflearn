@@ -9,6 +9,7 @@ import type {
   SectionCaseLink,
   SectionDekaCluster,
   SectionFamily,
+  SectionGuide,
   WritingKit
 } from '../types';
 
@@ -65,6 +66,10 @@ export function loadWritingKit(): Promise<WritingKit> {
 
 export function loadSectionFamilies(): Promise<SectionFamily[]> {
   return fetchJson<SectionFamily[]>('families.json');
+}
+
+export function loadSectionGuides(): Promise<Record<string, SectionGuide>> {
+  return fetchJson<Record<string, SectionGuide>>('section-guides.json');
 }
 
 export function inferShardForSectionId(sectionId: string): string {

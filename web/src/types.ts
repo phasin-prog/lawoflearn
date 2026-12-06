@@ -242,3 +242,16 @@ export interface SectionFamily {
   linkedCasesCount: number;
   ruExamPatterns?: RUExamPattern[];
 }
+
+export interface SectionGuide {
+  sectionId: string;
+  elements: string[];
+  legalEffect: string;
+  principle: string;
+  interpretation: {
+    keyTerms: { term: string; meaning: string }[];
+    scope: string;
+    exceptions: string[];
+  };
+  isCurated?: boolean;
+}

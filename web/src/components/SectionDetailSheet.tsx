@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Save, X } from 'lucide-react';
-import type { DekaEntry, LawSection, SectionCaseLink, SectionDekaCluster } from '../types';
+import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, PenTool, Save, X } from 'lucide-react';
+import type { DekaEntry, LawSection, SectionCaseLink, SectionDekaCluster, SectionGuide } from '../types';
 import { db } from '../lib/db';
 import {
   inferShardForSectionId,
@@ -8,7 +8,10 @@ import {
   loadDekasBySection,
   loadDekasIndex,
   loadLawShard,
-  loadSectionById
+  loadSectionById,
+  loadSectionFamilies,
+  loadSectionGuides,
+  loadWritingKit
 } from '../lib/dataLoader';
 import {
   formatLawFullName,
@@ -16,6 +19,7 @@ import {
   formatSectionRef,
   getLawCodeFromSectionId
 } from '../lib/lawLabels';
+import { resolveSectionGuide } from '../lib/sectionAnalyzer';
 
 const CCC_SHARD_ORDER = ['ccc-b1', 'ccc-b2', 'ccc-b3a', 'ccc-b3b', 'ccc-b4', 'ccc-b5', 'ccc-b6'];
 
@@ -25,6 +29,7 @@ interface SectionDetailSheetProps {
   onClose: () => void;
   onNavigateSection: (sectionId: string) => void;
   onMasteryChange: () => void;
+  onPracticeSection?: (sectionId: string) => void;
 }
 
 export function SectionDetailSheet({
@@ -32,9 +37,11 @@ export function SectionDetailSheet({
   fontSize,
   onClose,
   onNavigateSection,
-  onMasteryChange
+  onMasteryChange,
+  onPracticeSection
 }: SectionDetailSheetProps) {
   const [section, setSection] = useState<LawSection | null>(null);
+  const [guide, setGuide] = useState<SectionGuide | null>(null);
   const [caseLinks, setCaseLinks] = useState<SectionCaseLink[]>([]);
   const [relatedDekas, setRelatedDekas] = useState<DekaEntry[]>([]);
   const [coSections, setCoSections] = useState<string[]>([]);
@@ -71,13 +78,17 @@ export function SectionDetailSheet({
       loadCasesBySection(),
       loadDekasIndex(),
       loadDekasBySection(),
+      loadSectionGuides().catch(() => ({} as Record<string, SectionGuide>)),
+      loadSectionFamilies().catch(() => []),
+      loadWritingKit().catch(() => null),
       db.bookmarks.get(sectionId),
       db.notes.get(sectionId),
       db.studyProgress.get(sectionId)
     ])
-      .then(async ([sec, shardList, bySec, allDekas, dekasBySec, bm, note, prog]) => {
+      .then(async ([sec, shardList, bySec, allDekas, dekasBySec, curatedGuides, families, writingKit, bm, note, prog]) => {
         if (!active) return;
         setSection(sec);
+        setGuide(sec ? resolveSectionGuide(sec, curatedGuides, families, writingKit?.glossary || []) : null);
 
         const shardKey = inferShardForSectionId(sectionId);
         const curIdx = shardList.findIndex((s) => s.id === sectionId);
@@ -244,24 +255,29 @@ export function SectionDetailSheet({
             </div>
           ) : (
             <>
-              {section.hierarchy.length > 0 && (
-                <div className="text-xs font-medium text-ink-muted">
-                  {section.hierarchy.join('  /  ')}
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                  1. ตัวบท (Statutory Text)
                 </div>
-              )}
+                {section.hierarchy.length > 0 && (
+                  <div className="text-xs font-medium text-ink-muted">
+                    {section.hierarchy.join('  /  ')}
+                  </div>
+                )}
 
-              <div
-                className="font-law border-l-2 border-accent pl-4 text-ink leading-[1.95] space-y-3"
-                style={{ fontSize: `${fontSize}px` }}
-              >
-                {formatLegalParagraphs(section.text).map((para, idx) => (
-                  <p
-                    key={idx}
-                    className={/^\([๐-๙0-9]+\)/.test(para) ? 'pl-4' : 'indent-6'}
-                  >
-                    {para}
-                  </p>
-                ))}
+                <div
+                  className="font-law border-l-2 border-accent pl-4 text-ink leading-[1.95] space-y-3"
+                  style={{ fontSize: `${fontSize}px` }}
+                >
+                  {formatLegalParagraphs(section.text).map((para, idx) => (
+                    <p
+                      key={idx}
+                      className={/^\([๐-๙0-9]+\)/.test(para) ? 'pl-4' : 'indent-6'}
+                    >
+                      {para}
+                    </p>
+                  ))}
+                </div>
               </div>
 
               {(prevSection || nextSection) && (
@@ -306,68 +322,159 @@ export function SectionDetailSheet({
                 </div>
               )}
 
-              {relatedDekas.length > 0 && (
-                <div className="space-y-2.5 pt-3 border-t border-hairline">
-                  <h4 className="text-xs font-semibold text-accent">
-                    คำพิพากษาศาลฎีกาที่เกี่ยวข้อง ({relatedDekas.length})
-                  </h4>
-                  <div className="space-y-2">
-                    {relatedDekas.map((d) => (
-                      <div
-                        key={d.id}
-                        className="rounded-xl border border-hairline bg-surface p-3.5 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-ink">ฎีกาที่ {d.dekaNo}</span>
-                          <span className="text-ink-muted">{d.relationType}</span>
-                        </div>
-                        <div className="text-xs font-semibold text-ink">{d.title}</div>
-                        <p className="text-xs text-ink-secondary leading-relaxed">{d.holding}</p>
-                      </div>
-                    ))}
+              {guide && (
+                <div className="space-y-3 pt-2 border-t border-hairline">
+                  <div className="rounded-xl border border-hairline bg-surface p-4 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold text-ink">
+                        2. องค์ประกอบ (Elements)
+                      </h4>
+                      <span className="rounded border border-hairline bg-paper px-2 py-0.5 text-[10px] font-medium text-ink-muted">
+                        {guide.isCurated ? 'วิเคราะห์เจาะลึก' : 'สกัดอัตโนมัติ'}
+                      </span>
+                    </div>
+                    <ol className="space-y-1.5 text-xs text-ink-secondary leading-relaxed list-decimal pl-4">
+                      {guide.elements.map((el, i) => (
+                        <li key={i}>{el}</li>
+                      ))}
+                    </ol>
+                    <div className="rounded-lg border border-hairline bg-paper p-2.5 text-xs text-ink leading-relaxed">
+                      <strong className="text-accent">ผลทางกฎหมาย: </strong>
+                      {guide.legalEffect}
+                    </div>
                   </div>
 
-                  {coSections.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-xs text-ink-muted">มาตราพ่วง:</span>
-                      {coSections.map((coId) => (
-                        <button
-                          key={coId}
-                          onClick={() => onNavigateSection(coId)}
-                          className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
+                  <div className="rounded-xl border border-hairline bg-surface p-4 space-y-1.5">
+                    <h4 className="text-xs font-bold text-ink">
+                      3. หลักกฎหมาย (Legal Principles)
+                    </h4>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      {guide.principle}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-hairline bg-surface p-4 space-y-2.5">
+                    <h4 className="text-xs font-bold text-ink">
+                      4. การตีความและขอบเขต (Interpretation)
+                    </h4>
+                    {guide.interpretation.keyTerms.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-semibold text-ink-muted">
+                          ความหมายคำสำคัญ:
+                        </div>
+                        <div className="space-y-1">
+                          {guide.interpretation.keyTerms.map((kt, i) => (
+                            <div
+                              key={i}
+                              className="rounded-lg border border-hairline bg-paper px-2.5 py-2 text-xs text-ink-secondary leading-relaxed"
+                            >
+                              <strong className="text-ink">{kt.term}: </strong>
+                              {kt.meaning}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="text-xs text-ink-secondary leading-relaxed">
+                      <strong className="text-ink">ขอบเขตการใช้บังคับ: </strong>
+                      {guide.interpretation.scope}
+                    </div>
+                    {guide.interpretation.exceptions.length > 0 && (
+                      <div className="space-y-1">
+                        <div className="text-[11px] font-semibold text-accent">
+                          ข้อยกเว้น / ข้อจำกัด:
+                        </div>
+                        <ul className="space-y-1 text-xs text-ink-secondary leading-relaxed list-disc pl-4">
+                          {guide.interpretation.exceptions.map((ex, i) => (
+                            <li key={i}>{ex}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-3 pt-3 border-t border-hairline">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">
+                    5. การปรับใช้ (Application)
+                  </div>
+                  {onPracticeSection && (
+                    <button
+                      type="button"
+                      onClick={() => onPracticeSection(section.id)}
+                      className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                    >
+                      <PenTool className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      ฝึกเขียนโจทย์มาตรานี้
+                    </button>
+                  )}
+                </div>
+
+                {relatedDekas.length > 0 && (
+                  <div className="space-y-2.5">
+                    <h4 className="text-xs font-semibold text-accent">
+                      คำพิพากษาศาลฎีกาที่เกี่ยวข้อง ({relatedDekas.length})
+                    </h4>
+                    <div className="space-y-2">
+                      {relatedDekas.map((d) => (
+                        <div
+                          key={d.id}
+                          className="rounded-xl border border-hairline bg-surface p-3.5 space-y-1.5"
                         >
-                          {formatSectionRef(coId)}
-                        </button>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-bold text-ink">ฎีกาที่ {d.dekaNo}</span>
+                            <span className="text-ink-muted">{d.relationType}</span>
+                          </div>
+                          <div className="text-xs font-semibold text-ink">{d.title}</div>
+                          <p className="text-xs text-ink-secondary leading-relaxed">{d.holding}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {coSections.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="text-xs text-ink-muted">มาตราพ่วง:</span>
+                        {coSections.map((coId) => (
+                          <button
+                            key={coId}
+                            onClick={() => onNavigateSection(coId)}
+                            className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
+                          >
+                            {formatSectionRef(coId)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-semibold text-ink-muted">
+                    ตัวอย่างจากงานคดีจริง ({caseLinks.length})
+                  </h4>
+                  {caseLinks.length === 0 ? (
+                    <p className="text-xs text-ink-muted">
+                      ยังไม่มีเอกสารคดีที่อ้างถึงมาตรานี้โดยตรงในคลังตัวอย่าง
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {caseLinks.map((c) => (
+                        <div
+                          key={c.id}
+                          className="rounded-xl border border-hairline bg-surface p-3.5 space-y-1.5"
+                        >
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="font-semibold text-accent">{c.docType}</span>
+                            <span className="font-semibold text-ink truncate">{c.title}</span>
+                          </div>
+                          <p className="text-xs text-ink-secondary leading-relaxed">“{c.excerpt}”</p>
+                        </div>
                       ))}
                     </div>
                   )}
                 </div>
-              )}
-
-              <div className="space-y-2.5 pt-3 border-t border-hairline">
-                <h4 className="text-xs font-semibold text-ink-muted">
-                  ตัวอย่างจากงานคดีจริง ({caseLinks.length})
-                </h4>
-                {caseLinks.length === 0 ? (
-                  <p className="text-xs text-ink-muted">
-                    ยังไม่มีเอกสารคดีที่อ้างถึงมาตรานี้โดยตรงในคลังตัวอย่าง
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {caseLinks.map((c) => (
-                      <div
-                        key={c.id}
-                        className="rounded-xl border border-hairline bg-surface p-3.5 space-y-1.5"
-                      >
-                        <div className="flex items-center gap-2 text-xs">
-                          <span className="font-semibold text-accent">{c.docType}</span>
-                          <span className="font-semibold text-ink truncate">{c.title}</span>
-                        </div>
-                        <p className="text-xs text-ink-secondary leading-relaxed">“{c.excerpt}”</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
 
               <div className="pt-3 border-t border-hairline space-y-2">
