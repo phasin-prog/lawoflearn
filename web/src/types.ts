@@ -183,7 +183,8 @@ export interface LegalGlossaryTerm {
   usageExample: string;
   relatedTerms: string[];
   relatedSections: string[];
-  archiveCount: number;
+  sourceRef?: string;
+  archiveCount?: number;
 }
 
 export interface PleadingTemplate {

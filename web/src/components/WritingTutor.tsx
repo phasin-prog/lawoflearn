@@ -344,16 +344,16 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
             <div className="space-y-2.5">
               {filteredGlossary.map((g) => (
                 <article key={g.id} className="rounded-xl border border-hairline bg-surface p-4 space-y-2">
-                  <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-semibold text-accent">{g.category}</span>
                       <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
                         Tag: {g.course}
                       </span>
                     </div>
-                    {g.archiveCount > 0 && (
-                      <span className="tabular-nums text-ink-muted">
-                        พบในคลังคดี {g.archiveCount} เรื่อง
+                    {g.sourceRef && (
+                      <span className="text-[11px] text-ink-muted truncate max-w-[220px]">
+                        อ้างอิง: {g.sourceRef}
                       </span>
                     )}
                   </div>
