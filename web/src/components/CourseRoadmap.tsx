@@ -19,7 +19,7 @@ export function CourseRoadmap({
 }: CourseRoadmapProps) {
   const [track, setTrack] = useState<'ru' | 'bar'>('ru');
 
-  const groupedByYear = [1, 2, 3].map((year) => ({
+  const groupedByYear = [1, 2, 3, 4].map((year) => ({
     year,
     items: courses.filter((c) => c.year === year)
   }));

@@ -166,6 +166,19 @@ export const RU_COURSES = [
     keywords: ['เช่าซื้อ', 'ซื้อขาย', 'เช่าทรัพย์', 'กู้ยืม', 'ค้ำประกัน', 'จำนอง']
   },
   {
+    code: 'LAW2104',
+    year: 2,
+    semester: 2,
+    credits: 3,
+    title: 'กฎหมายรัฐธรรมนูญและสถาบันการเมือง',
+    subtitle: 'Constitutional Law & Political Institutions',
+    description: 'รูปแบบของรัฐ รัฐสภา คณะรัฐมนตรี ศาล องค์กรอิสระ และการตรวจสอบความชอบด้วยรัฐธรรมนูญ',
+    primaryCode: 'constitution',
+    sectionRanges: [{ code: 'constitution', start: 79, end: 255 }],
+    hotSections: ['constitution-79', 'constitution-112', 'constitution-158', 'constitution-188', 'constitution-210', 'constitution-212'],
+    keywords: ['รัฐธรรมนูญ', 'รัฐสภา', 'คณะรัฐมนตรี', 'ศาลรัฐธรรมนูญ']
+  },
+  {
     code: 'LAW2105',
     year: 2,
     semester: 2,
@@ -214,6 +227,32 @@ export const RU_COURSES = [
     keywords: ['ลักทรัพย์', 'ยักยอก', 'ฉ้อโกง', 'ปลอมเอกสาร', 'ทำร้ายร่างกาย', 'หมิ่นประมาท']
   },
   {
+    code: 'LAW3102',
+    year: 3,
+    semester: 1,
+    credits: 3,
+    title: 'ห้างหุ้นส่วน บริษัท และบริษัทมหาชนจำกัด',
+    subtitle: 'Partnerships & Companies',
+    description: 'ห้างหุ้นส่วนสามัญ ห้างหุ้นส่วนจำกัด บริษัทจำกัด การจัดตั้ง ทุน หุ้น กรรมการ มติที่ประชุม และความรับผิดของผู้เป็นหุ้นส่วน',
+    primaryCode: 'ccc',
+    sectionRanges: [{ code: 'ccc', start: 1012, end: 1297 }],
+    hotSections: ['ccc-1012', 'ccc-1015', 'ccc-1025', 'ccc-1050', 'ccc-1077', 'ccc-1087', 'ccc-1096', 'ccc-1144', 'ccc-1169'],
+    keywords: ['ห้างหุ้นส่วน', 'บริษัทจำกัด', 'หุ้นส่วนผู้จัดการ', 'กรรมการบริษัท']
+  },
+  {
+    code: 'LAW3103',
+    year: 3,
+    semester: 2,
+    credits: 2,
+    title: 'กฎหมายแพ่งและพาณิชย์ ว่าด้วยครอบครัว',
+    subtitle: 'Family Law',
+    description: 'การหมั้น เงื่อนไขการสมรส ทรัพย์สินระหว่างสามีภริยา สินส่วนตัว-สินสมรส การหย่า และสิทธิหน้าที่บิดามารดากับบุตร',
+    primaryCode: 'ccc',
+    sectionRanges: [{ code: 'ccc', start: 1435, end: 1598 }],
+    hotSections: ['ccc-1435', 'ccc-1448', 'ccc-1457', 'ccc-1471', 'ccc-1474', 'ccc-1476', 'ccc-1516', 'ccc-1533'],
+    keywords: ['หมั้น', 'สมรส', 'สินสมรส', 'หย่า', 'รับรองบุตร']
+  },
+  {
     code: 'LAW3104',
     year: 3,
     semester: 1,
@@ -244,6 +283,79 @@ export const RU_COURSES = [
       'ccp-158', 'ccp-161', 'ccp-162', 'ccp-173', 'ccp-192', 'ccp-193', 'ccp-226'
     ],
     keywords: ['ฟ้องอาญา', 'ไต่สวนมูลฟ้อง', 'หมายจับ', 'ประกันตัว', 'ตั้งทนายขอแรง']
+  },
+  {
+    code: 'LAW4101',
+    year: 4,
+    semester: 1,
+    credits: 2,
+    title: 'กฎหมายเกี่ยวกับภาษีเงินได้',
+    subtitle: 'Law on Income Tax',
+    description: 'หลักทั่วไปภาษีอากร ภาษีเงินได้บุคคลธรรมดา เงินได้พึงประเมิน ค่าใช้จ่าย ค่าลดหย่อน และภาษีเงินได้นิติบุคคล',
+    primaryCode: 'constitution',
+    hotSections: ['constitution-50'],
+    keywords: ['ภาษีเงินได้', 'ประมวลรัษฎากร', 'เงินได้พึงประเมิน']
+  },
+  {
+    code: 'LAW4102',
+    year: 4,
+    semester: 1,
+    credits: 2,
+    title: 'การว่าความและการจัดทำเอกสารทางกฎหมาย',
+    subtitle: 'Lawyer Practice & Legal Documents',
+    description: 'เทคนิคการว่าความ การตรวจสำนวน ร่างคำฟ้องแพ่ง-อาญา คำให้การ คำร้อง คำแถลง สัญญา พินัยกรรม และหนังสือบอกกล่าวทวงถาม',
+    primaryCode: 'cpc',
+    hotSections: ['cpc-55', 'cpc-172', 'cpc-177', 'ccp-158', 'court-25'],
+    keywords: ['คำฟ้อง', 'คำให้การ', 'คำร้อง', 'ทวงถาม', 'ว่าความ']
+  },
+  {
+    code: 'LAW4103',
+    year: 4,
+    semester: 1,
+    credits: 3,
+    title: 'กฎหมายระหว่างประเทศแผนกคดีเมือง',
+    subtitle: 'Public International Law',
+    description: 'บ่อเกิดกฎหมายระหว่างประเทศ รัฐ องค์การระหว่างประเทศ สนธิสัญญา ดินแดน กฎหมายทะเล และการระงับข้อพิพาทระหว่างประเทศ',
+    primaryCode: 'constitution',
+    hotSections: ['constitution-178'],
+    keywords: ['สนธิสัญญา', 'กฎหมายระหว่างประเทศ', 'รัฐ']
+  },
+  {
+    code: 'LAW4104',
+    year: 4,
+    semester: 2,
+    credits: 2,
+    title: 'กฎหมายแรงงานและการประกันสังคม',
+    subtitle: 'Labour & Social Security Law',
+    description: 'สัญญาจ้างแรงงาน ค่าจ้าง วันหยุด การเลิกจ้าง ค่าชดเชย ข้อยกเว้นความผิดร้ายแรง แรงงานสัมพันธ์ และประกันสังคม',
+    primaryCode: 'labor',
+    sectionRanges: [{ code: 'labor', start: 1, end: 200 }],
+    hotSections: ['labor-5', 'labor-17', 'labor-118', 'labor-119', 'labor-124'],
+    keywords: ['แรงงาน', 'เลิกจ้าง', 'ค่าชดเชย', 'นายจ้าง', 'ลูกจ้าง']
+  },
+  {
+    code: 'LAW4105',
+    year: 4,
+    semester: 2,
+    credits: 2,
+    title: 'หลักวิชาชีพและจรรยาบรรณของนักกฎหมาย',
+    subtitle: 'Legal Profession & Ethics',
+    description: 'มรรยาททนายความ จริยธรรมผู้พิพากษาและพนักงานอัยการ ความรับผิดชอบต่อลูกความ ศาล และสังคม',
+    primaryCode: 'court',
+    hotSections: ['court-25', 'court-26', 'cpc-18'],
+    keywords: ['จรรยาบรรณ', 'มรรยาททนายความ', 'วิชาชีพกฎหมาย']
+  },
+  {
+    code: 'LAW4106',
+    year: 4,
+    semester: 2,
+    credits: 2,
+    title: 'กฎหมายระหว่างประเทศแผนกคดีบุคคลและคดีอาญา',
+    subtitle: 'Private & Criminal International Law',
+    description: 'การขัดกันแห่งกฎหมาย สัญชาติ ภูมิลำเนา เขตอำนาจศาลคดีมีองค์ประกอบต่างด้าว และการส่งผู้ร้ายข้ามแดน',
+    primaryCode: 'pc',
+    hotSections: ['pc-4', 'pc-7', 'pc-8', 'pc-9'],
+    keywords: ['ขัดกันแห่งกฎหมาย', 'สัญชาติ', 'ส่งผู้ร้ายข้ามแดน']
   }
 ];
 

@@ -24,11 +24,20 @@ const RU_COURSE_PILLS = [
   'LAW2101',
   'LAW2102',
   'LAW2103',
+  'LAW2104',
   'LAW2105',
   'LAW2106',
   'LAW3101',
+  'LAW3102',
+  'LAW3103',
   'LAW3104',
-  'LAW3105'
+  'LAW3105',
+  'LAW4101',
+  'LAW4102',
+  'LAW4103',
+  'LAW4104',
+  'LAW4105',
+  'LAW4106'
 ];
 
 export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFamilyMapProps) {
