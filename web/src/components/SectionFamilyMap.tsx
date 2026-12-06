@@ -238,6 +238,74 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                 <p className="text-xs text-ink-secondary leading-relaxed">{active.summary}</p>
               </div>
 
+              {/* Visual Mind-Map (Dual Coding) */}
+              <div className="rounded-xl border border-hairline bg-surface p-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-ink">ผังภาพโครงสร้างตระกูลมาตรา (Dual Coding)</span>
+                  <span className="tabular-nums text-[11px] text-ink-muted">
+                    1 แม่บท → {active.branches.length} สายสัมพันธ์
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto pb-1">
+                  <div className="min-w-[460px] flex flex-col items-center">
+                    <button
+                      type="button"
+                      onClick={() => onOpenSection(active.root.sectionId)}
+                      className="rounded-lg border border-accent bg-accent/10 px-3.5 py-2 text-center hover:bg-accent/15 transition"
+                    >
+                      <div className="text-[10px] font-semibold text-accent">{active.root.role}</div>
+                      <div className="text-xs font-bold text-ink">{active.root.label}</div>
+                    </button>
+
+                    <svg
+                      width="360"
+                      height="26"
+                      viewBox="0 0 360 26"
+                      className="text-hairline"
+                      aria-hidden="true"
+                    >
+                      <line x1="180" y1="0" x2="180" y2="13" stroke="currentColor" strokeWidth="1.25" />
+                      <line x1="45" y1="13" x2="315" y2="13" stroke="currentColor" strokeWidth="1.25" />
+                      <line x1="45" y1="13" x2="45" y2="26" stroke="currentColor" strokeWidth="1.25" />
+                      <line x1="180" y1="13" x2="180" y2="26" stroke="currentColor" strokeWidth="1.25" />
+                      <line x1="315" y1="13" x2="315" y2="26" stroke="currentColor" strokeWidth="1.25" />
+                    </svg>
+
+                    <div
+                      className="grid gap-2 w-full"
+                      style={{
+                        gridTemplateColumns: `repeat(${Math.max(1, Math.min(3, active.branches.length))}, minmax(0, 1fr))`
+                      }}
+                    >
+                      {active.branches.map((br) => (
+                        <div
+                          key={`map-${br.groupName}`}
+                          className="rounded-lg border border-hairline bg-paper p-2.5 space-y-1.5"
+                        >
+                          <div className="text-[10px] font-semibold text-accent">{br.relation}</div>
+                          <div className="text-[11px] font-bold text-ink leading-snug">
+                            {br.groupName}
+                          </div>
+                          <div className="flex flex-wrap gap-1 pt-0.5">
+                            {br.nodes.map((node) => (
+                              <button
+                                key={`chip-${node.sectionId}`}
+                                type="button"
+                                onClick={() => onOpenSection(node.sectionId)}
+                                className="min-h-[26px] px-1.5 py-0.5 rounded border border-hairline bg-surface text-[10px] font-medium text-ink hover:border-accent"
+                              >
+                                {node.sectionId.replace('-', ' ม.')}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Root Node */}
               <div className="rounded-xl border border-accent/30 bg-surface p-4 text-center space-y-1.5">
                 <div className="text-[11px] font-semibold text-accent">{active.root.role}</div>

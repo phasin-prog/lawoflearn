@@ -35,12 +35,23 @@ export interface AppSetting {
   value: string;
 }
 
+export interface CaseReview {
+  caseId: string;
+  lastScore: number;
+  verdictCorrect: boolean;
+  wrongCount: number;
+  intervalDays: number;
+  nextReviewAt: number;
+  lastReviewedAt: number;
+}
+
 class LawTutorDB extends Dexie {
   bookmarks!: Table<Bookmark, string>;
   notes!: Table<SectionNote, string>;
   studyProgress!: Table<StudyProgress, string>;
   iracDrafts!: Table<IracDraft, string>;
   settings!: Table<AppSetting, string>;
+  caseReviews!: Table<CaseReview, string>;
 
   constructor() {
     super('ru_law_case_tutor_db');
@@ -57,6 +68,14 @@ class LawTutorDB extends Dexie {
       studyProgress: 'sectionId, mastery, lastReviewedAt, nextReviewAt',
       iracDrafts: 'caseId, updatedAt',
       settings: 'key'
+    });
+    this.version(3).stores({
+      bookmarks: 'sectionId, code, createdAt',
+      notes: 'sectionId, updatedAt',
+      studyProgress: 'sectionId, mastery, lastReviewedAt, nextReviewAt',
+      iracDrafts: 'caseId, updatedAt',
+      settings: 'key',
+      caseReviews: 'caseId, lastScore, nextReviewAt, wrongCount'
     });
   }
 }
@@ -98,20 +117,57 @@ export async function recordStudyReview(
   return entry;
 }
 
+export async function recordCaseReview(
+  caseId: string,
+  score: number,
+  verdictCorrect: boolean
+): Promise<CaseReview> {
+  const existing = await db.caseReviews.get(caseId);
+  const now = Date.now();
+  const passed = verdictCorrect && score >= 7;
+  const intervalDays = passed
+    ? existing?.intervalDays && existing.intervalDays > 0
+      ? Math.min(30, existing.intervalDays * 2)
+      : 3
+    : 0;
+  const wrongCount = passed ? existing?.wrongCount ?? 0 : (existing?.wrongCount ?? 0) + 1;
+  const entry: CaseReview = {
+    caseId,
+    lastScore: score,
+    verdictCorrect,
+    wrongCount,
+    intervalDays,
+    nextReviewAt: now + intervalDays * 24 * 60 * 60 * 1000,
+    lastReviewedAt: now
+  };
+  await db.caseReviews.put(entry);
+  return entry;
+}
+
+export async function getDueWeakCaseIds(): Promise<string[]> {
+  const now = Date.now();
+  const all = await db.caseReviews.toArray();
+  return all
+    .filter((r) => !r.verdictCorrect || r.lastScore < 7 || r.nextReviewAt <= now)
+    .sort((a, b) => a.lastScore - b.lastScore || a.nextReviewAt - b.nextReviewAt)
+    .map((r) => r.caseId);
+}
+
 export async function exportBackupJSON(): Promise<string> {
-  const [bookmarks, notes, studyProgress, iracDrafts, settings] = await Promise.all([
+  const [bookmarks, notes, studyProgress, iracDrafts, settings, caseReviews] = await Promise.all([
     db.bookmarks.toArray(),
     db.notes.toArray(),
     db.studyProgress.toArray(),
     db.iracDrafts.toArray(),
-    db.settings.toArray()
+    db.settings.toArray(),
+    db.caseReviews.toArray()
   ]);
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
       app: 'ru-law-case-tutor',
-      version: 1,
-      data: { bookmarks, notes, studyProgress, iracDrafts, settings }
+      version: 2,
+      data: { bookmarks, notes, studyProgress, iracDrafts, settings, caseReviews }
     },
     null,
     2
@@ -122,11 +178,16 @@ export async function importBackupJSON(jsonText: string): Promise<void> {
   const parsed = JSON.parse(jsonText);
   const d = parsed?.data;
   if (!d) throw new Error('ไฟล์สำรองข้อมูลไม่ถูกต้อง');
-  await db.transaction('rw', db.bookmarks, db.notes, db.studyProgress, db.iracDrafts, db.settings, async () => {
-    if (Array.isArray(d.bookmarks)) await db.bookmarks.bulkPut(d.bookmarks);
-    if (Array.isArray(d.notes)) await db.notes.bulkPut(d.notes);
-    if (Array.isArray(d.studyProgress)) await db.studyProgress.bulkPut(d.studyProgress);
-    if (Array.isArray(d.iracDrafts)) await db.iracDrafts.bulkPut(d.iracDrafts);
-    if (Array.isArray(d.settings)) await db.settings.bulkPut(d.settings);
-  });
+  await db.transaction(
+    'rw',
+    [db.bookmarks, db.notes, db.studyProgress, db.iracDrafts, db.settings, db.caseReviews],
+    async () => {
+      if (Array.isArray(d.bookmarks)) await db.bookmarks.bulkPut(d.bookmarks);
+      if (Array.isArray(d.notes)) await db.notes.bulkPut(d.notes);
+      if (Array.isArray(d.studyProgress)) await db.studyProgress.bulkPut(d.studyProgress);
+      if (Array.isArray(d.iracDrafts)) await db.iracDrafts.bulkPut(d.iracDrafts);
+      if (Array.isArray(d.settings)) await db.settings.bulkPut(d.settings);
+      if (Array.isArray(d.caseReviews)) await db.caseReviews.bulkPut(d.caseReviews);
+    }
+  );
 }

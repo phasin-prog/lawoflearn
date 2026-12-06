@@ -15,6 +15,7 @@ export interface GeneratedQuestion {
   prompt: string;
   questionAsk: string;
   verdictOptions: VerdictOption[];
+  visualChain: { stage: string; text: string }[];
   hints: {
     level1Course: string;
     level2Sections: string[];
@@ -193,6 +194,20 @@ export function generateQuestionFromDeka(deka: DekaEntry, variantSeed = 0): Gene
     prompt,
     questionAsk,
     verdictOptions: buildVerdictOptions(deka),
+    visualChain: [
+      {
+        stage: '1. เหตุการณ์ / คู่กรณี',
+        text: `${persona.p1} ↔ ${persona.p2} (${deka.title})`
+      },
+      {
+        stage: '2. หลักและข้อยกเว้น',
+        text: deka.sections.slice(0, 3).map((s) => s.replace('-', ' ม.')).join(' + ')
+      },
+      {
+        stage: '3. จุดชี้ขาดฎีกา',
+        text: deka.holding.length > 90 ? `${deka.holding.slice(0, 90)}...` : deka.holding
+      }
+    ],
     hints: {
       level1Course: `${courseCode} — ${courseName} (แนว${deka.relationType})`,
       level2Sections: deka.sections,
@@ -300,12 +315,81 @@ export function gradeWrittenAnswer(
   };
 }
 
+export const INTERLEAVE_PAIRS = [
+  {
+    id: 'theft-embezzle-fraud',
+    label: 'คู่หลอกอาญา: ลักทรัพย์ ↔ ยักยอก ↔ ฉ้อโกง',
+    poleA: /ลักทรัพย์|criminal-334|criminal-335/,
+    poleB: /ยักยอก|ฉ้อโกง|criminal-352|criminal-341/
+  },
+  {
+    id: 'void-voidable',
+    label: 'คู่หลอกนิติกรรม: โมฆะ ↔ โมฆียะ',
+    poleA: /โมฆะ|เจตนาลวง|นิติกรรมอำพราง|150|154|155/,
+    poleB: /โมฆียะ|สำคัญผิด|ฉ้อฉล|156|157|159/
+  },
+  {
+    id: 'defense-provocation',
+    label: 'คู่หลอกเหตุยกเว้น/ลดโทษ: ป้องกัน ↔ บันดาลโทสะ',
+    poleA: /ป้องกัน|เกินสมควรแก่เหตุ|criminal-68|criminal-69/,
+    poleB: /บันดาลโทสะ|ประมาท|criminal-72|criminal-59/
+  },
+  {
+    id: 'adverse-thirdparty',
+    label: 'คู่หลอกทรัพย์สิน: ครอบครองปรปักษ์ ↔ บุคคลภายนอกสุจริต',
+    poleA: /ครอบครองปรปักษ์|1382/,
+    poleB: /บุคคลภายนอก|สุจริต|จดทะเบียน|1299|1300/
+  },
+  {
+    id: 'cca-defamation',
+    label: 'คู่หลอกดิจิทัล: พ.ร.บ.คอมพ์ฯ ↔ หมิ่นประมาท',
+    poleA: /คอมพิวเตอร์|computer/,
+    poleB: /หมิ่นประมาท|criminal-326|criminal-328/
+  }
+];
+
+export function pickInterleavedDeka(
+  dekas: DekaEntry[],
+  seed: number,
+  excludeId?: string
+): { deka: DekaEntry; pairLabel: string } | null {
+  for (let offset = 0; offset < INTERLEAVE_PAIRS.length; offset++) {
+    const pair = INTERLEAVE_PAIRS[(Math.floor(seed / 2) + offset) % INTERLEAVE_PAIRS.length];
+    const targetRegex = seed % 2 === 0 ? pair.poleA : pair.poleB;
+    const fallbackRegex = seed % 2 === 0 ? pair.poleB : pair.poleA;
+
+    const matchList = (rx: RegExp) =>
+      dekas.filter((d) => {
+        if (d.id === excludeId) return false;
+        const hay = `${d.title} ${d.holding} ${d.sections.join(' ')}`;
+        return rx.test(hay);
+      });
+
+    const primary = matchList(targetRegex);
+    const pool = primary.length > 0 ? primary : matchList(fallbackRegex);
+    if (pool.length > 0) {
+      const picked = pool[seed % pool.length];
+      return { deka: picked, pairLabel: pair.label };
+    }
+  }
+  const fallback = pickRandomDeka(dekas, { course: 'ALL', source: 'ALL' }, excludeId);
+  return fallback ? { deka: fallback, pairLabel: 'สลับข้ามหมวดกฎหมาย' } : null;
+}
+
 export function pickRandomDeka(
   dekas: DekaEntry[],
-  filter: { course: string; source: 'ALL' | 'landmark' | 'archive'; sectionId?: string },
+  filter: {
+    course: string;
+    source: 'ALL' | 'landmark' | 'archive' | 'weak';
+    sectionId?: string;
+    weakIds?: string[];
+  },
   excludeId?: string
 ): DekaEntry | null {
   const pool = dekas.filter((d) => {
+    if (filter.source === 'weak') {
+      if (!filter.weakIds || !filter.weakIds.includes(d.id)) return false;
+    }
     if (filter.sectionId && !d.sections.includes(filter.sectionId)) return false;
     if (filter.course !== 'ALL' && !d.courses.includes(filter.course)) return false;
     if (filter.source === 'landmark' && d.source === 'archive') return false;

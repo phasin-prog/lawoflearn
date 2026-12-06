@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Eye, EyeOff, HelpCircle, Shuffle, X } from 'lucide-react';
 import type { DekaEntry, LawSection, RUCourse, WritingConnector } from '../types';
-import { db, recordStudyReview } from '../lib/db';
+import { db, getDueWeakCaseIds, recordCaseReview, recordStudyReview } from '../lib/db';
 import { loadDekasIndex, loadSectionById, loadWritingKit } from '../lib/dataLoader';
 import {
   generateQuestionFromDeka,
   gradeWrittenAnswer,
+  pickInterleavedDeka,
   pickRandomDeka,
   type GeneratedQuestion
 } from '../lib/questionGenerator';
@@ -27,7 +28,9 @@ export function DekaQuestionGenerator({
 }: DekaQuestionGeneratorProps) {
   const [dekas, setDekas] = useState<DekaEntry[]>([]);
   const [courseFilter, setCourseFilter] = useState<string>('ALL');
-  const [sourceFilter, setSourceFilter] = useState<'ALL' | 'landmark' | 'archive'>('ALL');
+  const [sourceFilter, setSourceFilter] = useState<'ALL' | 'landmark' | 'archive' | 'interleave' | 'weak'>('ALL');
+  const [weakCaseIds, setWeakCaseIds] = useState<string[]>([]);
+  const [interleaveLabel, setInterleaveLabel] = useState<string | null>(null);
   const [seed, setSeed] = useState<number>(0);
   const [question, setQuestion] = useState<GeneratedQuestion | null>(null);
   const [hintLevel, setHintLevel] = useState<number>(0);
@@ -50,6 +53,7 @@ export function DekaQuestionGenerator({
     loadWritingKit()
       .then((kit) => setConnectors(kit.connectors))
       .catch(console.error);
+    getDueWeakCaseIds().then(setWeakCaseIds).catch(console.error);
   }, []);
 
   function insertConnector(c: WritingConnector) {
@@ -62,16 +66,30 @@ export function DekaQuestionGenerator({
     }
   }
 
-  function generateNext(dekaList: DekaEntry[], nextSeed: number, excludeId?: string) {
-    const picked = pickRandomDeka(
-      dekaList,
-      {
-        course: courseFilter,
-        source: sourceFilter,
-        sectionId: initialSectionId || undefined
-      },
-      excludeId
-    );
+  function generateNext(
+    dekaList: DekaEntry[],
+    nextSeed: number,
+    excludeId?: string,
+    overrideWeakIds?: string[]
+  ) {
+    let picked: DekaEntry | null = null;
+    if (sourceFilter === 'interleave') {
+      const res = pickInterleavedDeka(dekaList, nextSeed, excludeId);
+      picked = res?.deka ?? null;
+      setInterleaveLabel(res?.pairLabel ?? null);
+    } else {
+      setInterleaveLabel(null);
+      picked = pickRandomDeka(
+        dekaList,
+        {
+          course: courseFilter,
+          source: sourceFilter,
+          sectionId: initialSectionId || undefined,
+          weakIds: overrideWeakIds ?? weakCaseIds
+        },
+        excludeId
+      );
+    }
     if (!picked) {
       setQuestion(null);
       return;
@@ -129,7 +147,26 @@ export function DekaQuestionGenerator({
       await recordStudyReview(primarySec, 'good');
       onMasteryChange();
     }
+    if (rubric) {
+      await recordCaseReview(question.deka.id, rubric.totalScore, rubric.verdictScore === 2);
+      const updatedWeak = await getDueWeakCaseIds();
+      setWeakCaseIds(updatedWeak);
+      const nextSeed = seed + 1;
+      setSeed(nextSeed);
+      generateNext(dekas, nextSeed, question.deka.id, updatedWeak);
+      return;
+    }
     handleRandomize();
+  }
+
+  async function handleToggleAnswer() {
+    const next = !showAnswer;
+    setShowAnswer(next);
+    if (next && question && rubric) {
+      await recordCaseReview(question.deka.id, rubric.totalScore, rubric.verdictScore === 2);
+      const updatedWeak = await getDueWeakCaseIds();
+      setWeakCaseIds(updatedWeak);
+    }
   }
 
   const rubric = useMemo(() => {
@@ -182,16 +219,20 @@ export function DekaQuestionGenerator({
         </div>
 
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex gap-1.5">
+          <div className="flex flex-wrap gap-1.5">
             {[
               { key: 'ALL', label: 'ทั้งหมด' },
               { key: 'landmark', label: 'ฎีกาแม่บท' },
-              { key: 'archive', label: 'จากคลังคดีจริง' }
+              { key: 'archive', label: 'จากคลังคดีจริง' },
+              { key: 'interleave', label: 'สลับคู่หลอก' },
+              { key: 'weak', label: `ข้อที่เคยพลาด (${weakCaseIds.length})` }
             ].map((s) => (
               <button
                 key={s.key}
-                onClick={() => setSourceFilter(s.key as 'ALL' | 'landmark' | 'archive')}
-                className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium border ${
+                onClick={() =>
+                  setSourceFilter(s.key as 'ALL' | 'landmark' | 'archive' | 'interleave' | 'weak')
+                }
+                className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium border tabular-nums ${
                   sourceFilter === s.key
                     ? 'bg-ink text-paper border-ink'
                     : 'bg-paper text-ink-secondary border-hairline'
@@ -235,7 +276,9 @@ export function DekaQuestionGenerator({
               <span className="font-bold text-accent">
                 {question.courseCode} · {question.deka.relationType}
               </span>
-              <span className="text-ink-muted">โจทย์จำลองจากฎีกา</span>
+              <span className="text-ink-muted">
+                {interleaveLabel ? interleaveLabel : 'โจทย์จำลองจากฎีกา'}
+              </span>
             </div>
 
             <div className="font-law text-[15px] text-ink leading-[1.8]">{question.prompt}</div>
@@ -382,7 +425,7 @@ export function DekaQuestionGenerator({
                 {savedNotice ? 'บันทึกแล้ว' : 'บันทึกคำตอบ'}
               </button>
               <button
-                onClick={() => setShowAnswer((s) => !s)}
+                onClick={handleToggleAnswer}
                 aria-expanded={showAnswer}
                 className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-accent/30 bg-surface py-2.5 text-xs font-semibold text-accent"
               >
@@ -428,6 +471,23 @@ export function DekaQuestionGenerator({
                   </div>
 
                   <div className="text-xs text-ink-secondary">{rubric.verdictFeedback}</div>
+
+                  <div className="space-y-1.5 pt-1 border-t border-hairline">
+                    <div className="text-[11px] font-semibold text-ink-muted">
+                      แผนภาพลำดับความคิด (Dual Coding):
+                    </div>
+                    <div className="grid gap-1.5 sm:grid-cols-3">
+                      {question.visualChain.map((node) => (
+                        <div
+                          key={node.stage}
+                          className="rounded-md border border-hairline bg-surface p-2 text-[11px] space-y-0.5"
+                        >
+                          <div className="font-bold text-accent">{node.stage}</div>
+                          <div className="text-ink-secondary leading-snug">{node.text}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
                   {rubric.missingSections.length > 0 && (
                     <div className="space-y-1">
