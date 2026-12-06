@@ -1,0 +1,135 @@
+export interface CodeMeta {
+  code: string;
+  shortName: string;
+  name: string;
+  english: string;
+  totalSections: number;
+  errorCount: number;
+}
+
+export interface RUCourse {
+  code: string;
+  year: number;
+  semester: number;
+  credits: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  primaryCode: string;
+  hotSections: string[];
+  keywords: string[];
+  linkedCasesCount: number;
+  linkedSectionsCount: number;
+}
+
+export interface Catalog {
+  generatedAt: string;
+  codes: CodeMeta[];
+  shardManifest: Record<string, string[]>;
+  courses: RUCourse[];
+  stats: {
+    totalSections: number;
+    totalArchiveFiles: number;
+    extractedCases: number;
+    curatedCases: number;
+    linkedSectionsCount: number;
+  };
+}
+
+export interface LawSection {
+  id: string;
+  code: string;
+  section: string;
+  sectionThai: string;
+  text: string;
+  hierarchy: string[];
+  relatedSections: string[];
+  ruCourses: string[];
+  isRepealed: boolean;
+  caseCount: number;
+  shard: string;
+}
+
+export interface HierarchySectionItem {
+  id: string;
+  section: string;
+  sectionThai: string;
+  preview: string;
+  shard: string;
+}
+
+export interface HierarchySubGroup {
+  title: string;
+  count: number;
+  sections: HierarchySectionItem[];
+}
+
+export interface HierarchyBook {
+  title: string;
+  count: number;
+  children: HierarchySubGroup[];
+}
+
+export interface LawHierarchy {
+  code: string;
+  shortName: string;
+  name: string;
+  tree: HierarchyBook[];
+}
+
+export interface CaseEntry {
+  id: string;
+  title: string;
+  docType: string;
+  category: string;
+  courses: string[];
+  sections: string[];
+  excerpts: string[];
+  summary: string;
+  charCount: number;
+}
+
+export interface SectionCaseLink {
+  id: string;
+  title: string;
+  docType: string;
+  excerpt: string;
+}
+
+export interface LegalPhrase {
+  phrase: string;
+  category: string;
+  course: string;
+  meaning: string;
+  usage: string;
+}
+
+export interface SearchDoc {
+  id: string;
+  code: string;
+  sec: string;
+  secTh: string;
+  shard: string;
+  snippet: string;
+  courses: string[];
+  caseCount: number;
+}
+
+export interface DekaEntry {
+  id: string;
+  dekaNo: string;
+  dekaNoThai: string;
+  title: string;
+  issue: string;
+  holding: string;
+  relationType: 'วางหลัก' | 'ข้อยกเว้น' | 'ปรับบทคู่';
+  sections: string[];
+  courses: string[];
+  source: 'archive' | 'landmark' | 'both';
+  citationCount: number;
+}
+
+export interface SectionDekaCluster {
+  dekaIds: string[];
+  coSections: string[];
+}
