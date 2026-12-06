@@ -10,6 +10,7 @@
     "build:db": "node scripts/3-build-static-db.mjs",
     "build:dekas": "node scripts/4-extract-dekas.mjs",
     "build:writing": "node scripts/5-build-writing-kit.mjs",
+    "build:families": "node scripts/6-build-section-families.mjs",
     "dev:web": "npm --prefix web run dev",
     "build:web": "npm --prefix web run build"
   },

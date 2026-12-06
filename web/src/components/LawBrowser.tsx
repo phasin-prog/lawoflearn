@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { CodeMeta, LawHierarchy, LawSection } from '../types';
 import { loadHierarchy, loadLawShard } from '../lib/dataLoader';
 import { DekaMap } from './DekaMap';
+import { SectionFamilyMap } from './SectionFamilyMap';
 
 interface LawBrowserProps {
   codes: CodeMeta[];
@@ -18,7 +19,7 @@ export function LawBrowser({
   onPracticeSection
 }: LawBrowserProps) {
   const [selectedCode, setSelectedCode] = useState<string>(codes[0]?.code || 'ccc');
-  const [viewMode, setViewMode] = useState<'tree' | 'deka' | 'list'>('tree');
+  const [viewMode, setViewMode] = useState<'tree' | 'families' | 'deka' | 'list'>('tree');
   const [hierarchy, setHierarchy] = useState<LawHierarchy | null>(null);
   const [expandedBooks, setExpandedBooks] = useState<Record<string, boolean>>({});
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
@@ -89,13 +90,14 @@ export function LawBrowser({
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-b border-hairline pb-2">
-        <span className="text-xs font-semibold text-ink-secondary truncate">
+      <div className="space-y-2 border-b border-hairline pb-2">
+        <div className="text-xs font-semibold text-ink-secondary truncate">
           {hierarchy?.name || 'กำลังโหลด...'}
-        </span>
-        <div role="tablist" aria-label="รูปแบบการแสดงผลประมวลกฎหมาย" className="flex gap-3 shrink-0">
+        </div>
+        <div role="tablist" aria-label="รูปแบบการแสดงผลประมวลกฎหมาย" className="flex gap-4 overflow-x-auto">
           {[
             { key: 'tree', label: 'ผังมาตรา' },
+            { key: 'families', label: 'ตระกูลมาตรา' },
             { key: 'deka', label: 'ผังฎีกา' },
             { key: 'list', label: 'เรียงมาตรา' }
           ].map((m) => {
@@ -105,8 +107,8 @@ export function LawBrowser({
                 key={m.key}
                 role="tab"
                 aria-selected={active}
-                onClick={() => setViewMode(m.key as 'tree' | 'deka' | 'list')}
-                className={`min-h-[32px] pb-1 text-xs font-semibold border-b-2 transition ${
+                onClick={() => setViewMode(m.key as 'tree' | 'families' | 'deka' | 'list')}
+                className={`min-h-[32px] shrink-0 pb-1 text-xs font-semibold border-b-2 transition ${
                   active ? 'border-accent text-accent' : 'border-transparent text-ink-muted'
                 }`}
               >
@@ -195,6 +197,13 @@ export function LawBrowser({
             );
           })}
         </div>
+      )}
+
+      {!loading && viewMode === 'families' && (
+        <SectionFamilyMap
+          onOpenSection={onOpenSection}
+          onPracticeSection={onPracticeSection}
+        />
       )}
 
       {!loading && viewMode === 'deka' && (

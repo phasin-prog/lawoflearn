@@ -202,3 +202,34 @@ export interface WritingKit {
   pleadingTemplates?: PleadingTemplate[];
   glossary: LegalGlossaryTerm[];
 }
+
+export interface FamilyNode {
+  sectionId: string;
+  label: string;
+  note: string;
+}
+
+export interface FamilyBranch {
+  groupName: string;
+  relation: 'ลูกบท' | 'ผลทางกฎหมาย' | 'ข้อยกเว้น' | 'คู่เทียบ' | 'ข้ามประมวล';
+  nodes: FamilyNode[];
+}
+
+export interface SectionFamily {
+  id: string;
+  title: string;
+  branch: 'BAR1' | 'BAR2' | 'BAR3' | 'BAR4';
+  courses: string[];
+  summary: string;
+  examTrap: string;
+  root: {
+    sectionId: string;
+    role: string;
+    label: string;
+    note: string;
+  };
+  branches: FamilyBranch[];
+  totalSections: number;
+  linkedDekas: { id: string; dekaNo: string; title: string }[];
+  linkedCasesCount: number;
+}

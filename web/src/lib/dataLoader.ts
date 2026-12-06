@@ -8,6 +8,7 @@ import type {
   SearchDoc,
   SectionCaseLink,
   SectionDekaCluster,
+  SectionFamily,
   WritingKit
 } from '../types';
 
@@ -60,6 +61,10 @@ export function loadDekasBySection(): Promise<Record<string, SectionDekaCluster>
 
 export function loadWritingKit(): Promise<WritingKit> {
   return fetchJson<WritingKit>('writing-kit.json');
+}
+
+export function loadSectionFamilies(): Promise<SectionFamily[]> {
+  return fetchJson<SectionFamily[]>('families.json');
 }
 
 export function inferShardForSectionId(sectionId: string): string {
