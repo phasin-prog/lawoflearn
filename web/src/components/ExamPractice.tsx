@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { Check, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Eye, EyeOff, RefreshCw } from 'lucide-react';
 import type { CaseEntry, LawSection, RUCourse } from '../types';
-import { db } from '../lib/db';
+import { db, recordStudyReview } from '../lib/db';
 import { loadCasesIndex, loadSectionById } from '../lib/dataLoader';
 import { DekaQuestionGenerator } from './DekaQuestionGenerator';
 import { WritingTutor } from './WritingTutor';
@@ -45,7 +45,8 @@ export function ExamPractice({
     if (initialSectionId) setMode('generator');
   }, [initialSectionId]);
 
-  const allHot = courses.flatMap((c) => c.hotSections);
+  const allHot = useMemo(() => [...new Set(courses.flatMap((c) => c.hotSections))], [courses]);
+  const [dueQueue, setDueQueue] = useState<string[]>([]);
   const [clozeIdx, setClozeIdx] = useState(0);
   const [currentSec, setCurrentSec] = useState<LawSection | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -58,12 +59,29 @@ export function ExamPractice({
   const [showAnswer, setShowAnswer] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
 
+  async function refreshDueQueue() {
+    const now = Date.now();
+    const progress = await db.studyProgress.toArray();
+    const progMap = new Map(progress.map((p) => [p.sectionId, p]));
+    const due = allHot.filter((id) => {
+      const p = progMap.get(id);
+      if (!p) return true;
+      return (p.nextReviewAt ?? 0) <= now || p.mastery === 0;
+    });
+    setDueQueue(due.length > 0 ? due : allHot);
+  }
+
   useEffect(() => {
-    const id = allHot[clozeIdx % Math.max(1, allHot.length)];
+    refreshDueQueue();
+  }, [allHot]);
+
+  useEffect(() => {
+    const list = dueQueue.length > 0 ? dueQueue : allHot;
+    const id = list[clozeIdx % Math.max(1, list.length)];
     if (!id) return;
     setRevealed(false);
     loadSectionById(id).then(setCurrentSec).catch(console.error);
-  }, [clozeIdx, courses]);
+  }, [clozeIdx, dueQueue, allHot]);
 
   useEffect(() => {
     loadCasesIndex()
@@ -99,14 +117,11 @@ export function ExamPractice({
     return out;
   }
 
-  async function markRemembered() {
+  async function handleSrsReview(quality: 'again' | 'good' | 'easy') {
     if (!currentSec) return;
-    await db.studyProgress.put({
-      sectionId: currentSec.id,
-      mastery: 3,
-      lastReviewedAt: Date.now()
-    });
+    await recordStudyReview(currentSec.id, quality);
     onMasteryChange();
+    await refreshDueQueue();
     setClozeIdx((i) => i + 1);
   }
 
@@ -158,16 +173,21 @@ export function ExamPractice({
         <WritingTutor onOpenSection={onOpenSection} />
       ) : mode === 'cloze' ? (
         <div className="rounded-xl border border-hairline bg-surface p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-accent">
-              {currentSec ? `${currentSec.code.toUpperCase()} · มาตรา ${currentSec.section}` : 'กำลังโหลด...'}
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-accent">
+                {currentSec ? `${currentSec.code.toUpperCase()} · มาตรา ${currentSec.section}` : 'กำลังโหลด...'}
+              </span>
+              <span className="tabular-nums text-[11px] text-ink-muted">
+                คิวทบทวน {dueQueue.length} มาตรา
+              </span>
+            </div>
             <button
               onClick={() => setClozeIdx((i) => i + 1)}
               className="min-h-[34px] inline-flex items-center gap-1 text-xs font-medium text-ink-secondary hover:text-ink"
             >
               <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.5} />
-              เปลี่ยนมาตรา
+              ข้ามมาตรา
             </button>
           </div>
 
@@ -177,21 +197,38 @@ export function ExamPractice({
                 {revealed ? currentSec.text : buildMaskedText(currentSec.text)}
               </div>
 
-              <div className="flex gap-2 pt-1">
-                <button
-                  onClick={() => setRevealed((r) => !r)}
-                  className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-hairline bg-paper py-2.5 text-xs font-semibold text-ink"
-                >
-                  {revealed ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
-                  {revealed ? 'ซ่อนคำตอบ' : 'เฉลยตัวบท'}
-                </button>
-                <button
-                  onClick={markRemembered}
-                  className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-semibold text-paper"
-                >
-                  <Check className="w-4 h-4" strokeWidth={1.5} />
-                  จำได้แล้ว
-                </button>
+              <button
+                onClick={() => setRevealed((r) => !r)}
+                className="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-hairline bg-paper py-2.5 text-xs font-semibold text-ink"
+              >
+                {revealed ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
+                {revealed ? 'ซ่อนคำตอบ' : 'เฉลยตัวบทเต็ม'}
+              </button>
+
+              <div className="space-y-1.5 pt-1 border-t border-hairline">
+                <div className="text-[11px] text-ink-muted">
+                  ประเมินรอบทบทวน (Spaced Repetition):
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    onClick={() => handleSrsReview('again')}
+                    className="min-h-[38px] rounded-lg border border-accent/30 bg-surface py-2 text-xs font-semibold text-accent"
+                  >
+                    ลืม (ทวนอีก)
+                  </button>
+                  <button
+                    onClick={() => handleSrsReview('good')}
+                    className="min-h-[38px] rounded-lg border border-hairline bg-paper py-2 text-xs font-semibold text-ink"
+                  >
+                    จำได้ (1–3 วัน)
+                  </button>
+                  <button
+                    onClick={() => handleSrsReview('easy')}
+                    className="min-h-[38px] rounded-lg bg-ink py-2 text-xs font-semibold text-paper"
+                  >
+                    แม่นแล้ว (7 วัน+)
+                  </button>
+                </div>
               </div>
             </>
           )}

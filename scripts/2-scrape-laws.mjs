@@ -144,6 +144,9 @@ function parseSectionsFromPage(code, url, html) {
 
   if (!bodyEl.length) return { nextLinks, sections: [] };
 
+  // Strip superscript footnote numbers (e.g. มาตรา ๒๒๔^๒) so section numbers don't fuse
+  bodyEl.find('sup').remove();
+
   // Preserve line breaks across paragraphs and <br>
   bodyEl.find('br').replaceWith('\n');
   bodyEl.find('p, div, li, h2, h3, h4').each((_, el) => {

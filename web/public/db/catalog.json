@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-06T09:09:20.846Z",
+  "generatedAt": "2026-12-06T09:13:01.728Z",
   "codes": [
     {
       "code": "ccc",
       "shortName": "ป.พ.พ.",
       "name": "ประมวลกฎหมายแพ่งและพาณิชย์",
       "english": "Civil and Commercial Code",
-      "totalSections": 1848,
+      "totalSections": 1849,
       "errorCount": 0
     },
     {
@@ -14,7 +14,7 @@
       "shortName": "ป.อ.",
       "name": "ประมวลกฎหมายอาญา",
       "english": "Criminal Code",
-      "totalSections": 438,
+      "totalSections": 448,
       "errorCount": 1
     },
     {
@@ -22,7 +22,7 @@
       "shortName": "ป.วิ.พ.",
       "name": "ประมวลกฎหมายวิธีพิจารณาความแพ่ง",
       "english": "Civil Procedure Code",
-      "totalSections": 446,
+      "totalSections": 474,
       "errorCount": 0
     },
     {
@@ -30,7 +30,7 @@
       "shortName": "ป.วิ.อ.",
       "name": "ประมวลกฎหมายวิธีพิจารณาความอาญา",
       "english": "Criminal Procedure Code",
-      "totalSections": 309,
+      "totalSections": 323,
       "errorCount": 0
     },
     {
@@ -46,7 +46,7 @@
       "shortName": "พระธรรมนูญศาลฯ",
       "name": "พระธรรมนูญศาลยุติธรรม",
       "english": "Law on Organization of Courts of Justice",
-      "totalSections": 35,
+      "totalSections": 34,
       "errorCount": 0
     },
     {
@@ -54,7 +54,7 @@
       "shortName": "พ.ร.บ.ศาลแขวงฯ",
       "name": "กฎหมายวิธีพิจารณาความอาญาในศาลแขวง",
       "english": "District Court Criminal Procedure Act",
-      "totalSections": 33,
+      "totalSections": 32,
       "errorCount": 0
     },
     {
@@ -62,7 +62,7 @@
       "shortName": "พ.ร.บ.ล้มละลาย",
       "name": "พระราชบัญญัติล้มละลาย",
       "english": "Bankruptcy Act",
-      "totalSections": 381,
+      "totalSections": 375,
       "errorCount": 0
     },
     {
@@ -70,7 +70,7 @@
       "shortName": "กฎหมายแรงงาน",
       "name": "กฎหมายคุ้มครองแรงงานและแรงงานสัมพันธ์",
       "english": "Labor Law",
-      "totalSections": 373,
+      "totalSections": 232,
       "errorCount": 0
     },
     {
@@ -78,7 +78,7 @@
       "shortName": "คุ้มครองผู้บริโภค",
       "name": "กฎหมายคุ้มครองผู้บริโภคและวิธีพิจารณาคดีผู้บริโภค",
       "english": "Consumer Protection Law",
-      "totalSections": 156,
+      "totalSections": 123,
       "errorCount": 0
     },
     {
@@ -86,7 +86,7 @@
       "shortName": "พ.ร.บ.คอมพิวเตอร์",
       "name": "พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์",
       "english": "Computer Crime Act",
-      "totalSections": 34,
+      "totalSections": 35,
       "errorCount": 0
     }
   ],
@@ -164,7 +164,7 @@
         "ปกครอง"
       ],
       "linkedCasesCount": 45,
-      "linkedSectionsCount": 276
+      "linkedSectionsCount": 279
     },
     {
       "code": "LAW1102",
@@ -202,7 +202,7 @@
         "นิติบุคคล"
       ],
       "linkedCasesCount": 200,
-      "linkedSectionsCount": 147
+      "linkedSectionsCount": 148
     },
     {
       "code": "LAW1103",
@@ -301,7 +301,7 @@
         "ทรัพยสิทธิ"
       ],
       "linkedCasesCount": 111,
-      "linkedSectionsCount": 135
+      "linkedSectionsCount": 137
     },
     {
       "code": "LAW2102",
@@ -347,7 +347,7 @@
         "ลูกหนี้"
       ],
       "linkedCasesCount": 140,
-      "linkedSectionsCount": 256
+      "linkedSectionsCount": 260
     },
     {
       "code": "LAW2103",
@@ -394,7 +394,7 @@
         "จำนอง"
       ],
       "linkedCasesCount": 206,
-      "linkedSectionsCount": 388
+      "linkedSectionsCount": 402
     },
     {
       "code": "LAW2104",
@@ -427,7 +427,7 @@
         "ศาลรัฐธรรมนูญ"
       ],
       "linkedCasesCount": 6,
-      "linkedSectionsCount": 0
+      "linkedSectionsCount": 177
     },
     {
       "code": "LAW2105",
@@ -468,7 +468,7 @@
         "ผู้จัดการมรดก"
       ],
       "linkedCasesCount": 54,
-      "linkedSectionsCount": 281
+      "linkedSectionsCount": 372
     },
     {
       "code": "LAW2106",
@@ -512,7 +512,7 @@
         "ผู้สนับสนุน"
       ],
       "linkedCasesCount": 227,
-      "linkedSectionsCount": 93
+      "linkedSectionsCount": 111
     },
     {
       "code": "LAW3101",
@@ -559,7 +559,7 @@
         "หมิ่นประมาท"
       ],
       "linkedCasesCount": 120,
-      "linkedSectionsCount": 274
+      "linkedSectionsCount": 337
     },
     {
       "code": "LAW3102",
@@ -595,7 +595,7 @@
         "กรรมการบริษัท"
       ],
       "linkedCasesCount": 0,
-      "linkedSectionsCount": 0
+      "linkedSectionsCount": 288
     },
     {
       "code": "LAW3103",
@@ -631,7 +631,7 @@
         "รับรองบุตร"
       ],
       "linkedCasesCount": 0,
-      "linkedSectionsCount": 0
+      "linkedSectionsCount": 215
     },
     {
       "code": "LAW3104",
@@ -674,7 +674,7 @@
         "ทุเลาการบังคับคดี"
       ],
       "linkedCasesCount": 195,
-      "linkedSectionsCount": 250
+      "linkedSectionsCount": 474
     },
     {
       "code": "LAW3105",
@@ -717,7 +717,7 @@
         "ตั้งทนายขอแรง"
       ],
       "linkedCasesCount": 81,
-      "linkedSectionsCount": 235
+      "linkedSectionsCount": 323
     },
     {
       "code": "LAW4101",
@@ -816,7 +816,7 @@
         "ลูกจ้าง"
       ],
       "linkedCasesCount": 0,
-      "linkedSectionsCount": 0
+      "linkedSectionsCount": 232
     },
     {
       "code": "LAW4105",
@@ -906,7 +906,7 @@
         "consumer-22"
       ],
       "linkedCasesCount": 314,
-      "linkedSectionsCount": 2377
+      "linkedSectionsCount": 2204
     },
     {
       "code": "BAR2",
@@ -944,7 +944,7 @@
         "computer-14"
       ],
       "linkedCasesCount": 240,
-      "linkedSectionsCount": 472
+      "linkedSectionsCount": 483
     },
     {
       "code": "BAR3",
@@ -981,7 +981,7 @@
         "bankruptcy-14"
       ],
       "linkedCasesCount": 195,
-      "linkedSectionsCount": 862
+      "linkedSectionsCount": 883
     },
     {
       "code": "BAR4",
@@ -1016,11 +1016,11 @@
         "court-25"
       ],
       "linkedCasesCount": 81,
-      "linkedSectionsCount": 377
+      "linkedSectionsCount": 389
     }
   ],
   "stats": {
-    "totalSections": 4332,
+    "totalSections": 4204,
     "totalArchiveFiles": 8318,
     "extractedCases": 3059,
     "curatedCases": 349,

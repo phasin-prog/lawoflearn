@@ -17,6 +17,9 @@ export interface StudyProgress {
   sectionId: string;
   mastery: number; // 0..3
   lastReviewedAt: number;
+  intervalDays?: number;
+  nextReviewAt?: number;
+  reviewCount?: number;
 }
 
 export interface IracDraft {
@@ -48,10 +51,52 @@ class LawTutorDB extends Dexie {
       iracDrafts: 'caseId, updatedAt',
       settings: 'key'
     });
+    this.version(2).stores({
+      bookmarks: 'sectionId, code, createdAt',
+      notes: 'sectionId, updatedAt',
+      studyProgress: 'sectionId, mastery, lastReviewedAt, nextReviewAt',
+      iracDrafts: 'caseId, updatedAt',
+      settings: 'key'
+    });
   }
 }
 
 export const db = new LawTutorDB();
+
+export async function recordStudyReview(
+  sectionId: string,
+  quality: 'again' | 'good' | 'easy'
+): Promise<StudyProgress> {
+  const existing = await db.studyProgress.get(sectionId);
+  const prevInterval = existing?.intervalDays ?? 0;
+  const prevCount = existing?.reviewCount ?? 0;
+
+  let nextInterval = 1;
+  let mastery = 1;
+
+  if (quality === 'again') {
+    nextInterval = 0;
+    mastery = 0;
+  } else if (quality === 'good') {
+    nextInterval = prevInterval <= 0 ? 1 : prevInterval === 1 ? 3 : Math.min(30, prevInterval * 2);
+    mastery = nextInterval >= 7 ? 3 : 2;
+  } else {
+    nextInterval = prevInterval <= 0 ? 3 : Math.min(45, prevInterval * 3);
+    mastery = 3;
+  }
+
+  const now = Date.now();
+  const entry: StudyProgress = {
+    sectionId,
+    mastery,
+    lastReviewedAt: now,
+    intervalDays: nextInterval,
+    nextReviewAt: now + nextInterval * 24 * 60 * 60 * 1000,
+    reviewCount: prevCount + 1
+  };
+  await db.studyProgress.put(entry);
+  return entry;
+}
 
 export async function exportBackupJSON(): Promise<string> {
   const [bookmarks, notes, studyProgress, iracDrafts, settings] = await Promise.all([

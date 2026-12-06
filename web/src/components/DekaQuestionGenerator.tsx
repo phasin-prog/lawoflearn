@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Eye, EyeOff, HelpCircle, Shuffle, X } from 'lucide-react';
 import type { DekaEntry, LawSection, RUCourse, WritingConnector } from '../types';
-import { db } from '../lib/db';
+import { db, recordStudyReview } from '../lib/db';
 import { loadDekasIndex, loadSectionById, loadWritingKit } from '../lib/dataLoader';
+import { normalizeDigits } from '../lib/search';
 import {
   generateQuestionFromDeka,
   pickRandomDeka,
@@ -121,15 +122,40 @@ export function DekaQuestionGenerator({
     if (!question) return;
     const primarySec = question.deka.sections[0];
     if (primarySec) {
-      await db.studyProgress.put({
-        sectionId: primarySec,
-        mastery: 3,
-        lastReviewedAt: Date.now()
-      });
+      await recordStudyReview(primarySec, 'good');
       onMasteryChange();
     }
     handleRandomize();
   }
+
+  const autoCheck = useMemo(() => {
+    if (!question) return null;
+    const combined = normalizeDigits(`${rule} ${application} ${conclusion}`);
+    if (combined.trim().length < 5) return null;
+
+    const matchedSections = question.modelAnswer.sections.filter((secId) => {
+      const secNum = secId.split('-')[1];
+      return combined.includes(secNum);
+    });
+
+    const candidateTerms = [
+      'โมฆะ', 'โมฆียะ', 'เจตนา', 'ประมาท', 'สุจริต', 'ทุจริต', 'ครอบครอง',
+      'เปิดเผย', 'สงบ', 'ค่าสินไหม', 'ผิดนัด', 'บอกเลิก', 'หลักฐานเป็นหนังสือ',
+      'สินสมรส', 'ทายาท', 'ป้องกัน', 'พยายาม', 'ตัวการ', 'ลักทรัพย์', 'ยักยอก',
+      'ฉ้อโกง', 'อำนาจฟ้อง', 'เคลือบคลุม', 'ฟ้องซ้ำ', 'อุทธรณ์', 'ล้มละลาย', 'ศาลแขวง'
+    ];
+    const targetKeywords = candidateTerms.filter((t) =>
+      `${question.deka.title} ${question.deka.holding}`.includes(t)
+    );
+    const matchedKeywords = targetKeywords.filter((t) => combined.includes(t));
+
+    return {
+      matchedSections: matchedSections.length,
+      totalSections: question.modelAnswer.sections.length,
+      matchedKeywords,
+      totalKeywords: targetKeywords.length
+    };
+  }, [question, rule, application, conclusion]);
 
   const checkScore = checks.filter(Boolean).length;
 
@@ -354,6 +380,21 @@ export function DekaQuestionGenerator({
                   ประเมินตนเอง: {checkScore}/3
                 </span>
               </div>
+
+              {autoCheck && (
+                <div className="rounded-lg border border-hairline bg-paper p-2.5 text-xs space-y-1">
+                  <div className="font-semibold text-ink tabular-nums">
+                    ตรวจคำตอบอัตโนมัติ: อ้างเลขมาตรา {autoCheck.matchedSections}/{autoCheck.totalSections}
+                    {autoCheck.totalKeywords > 0 &&
+                      ` · คำสำคัญกฎหมาย ${autoCheck.matchedKeywords.length}/${autoCheck.totalKeywords}`}
+                  </div>
+                  {autoCheck.matchedKeywords.length > 0 && (
+                    <div className="text-[11px] text-ink-muted">
+                      คำสำคัญที่พบในคำตอบ: {autoCheck.matchedKeywords.join(', ')}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="text-xs text-ink leading-relaxed">
                 <strong>แนววินิจฉัย: </strong>
