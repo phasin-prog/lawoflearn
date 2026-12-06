@@ -1,4 +1,11 @@
 import type { DekaEntry } from '../types';
+import { normalizeDigits } from './search';
+
+export interface VerdictOption {
+  id: string;
+  label: string;
+  isCorrect: boolean;
+}
 
 export interface GeneratedQuestion {
   id: string;
@@ -7,6 +14,7 @@ export interface GeneratedQuestion {
   scenarioTitle: string;
   prompt: string;
   questionAsk: string;
+  verdictOptions: VerdictOption[];
   hints: {
     level1Course: string;
     level2Sections: string[];
@@ -19,6 +27,17 @@ export interface GeneratedQuestion {
     holding: string;
     summaryTip: string;
   };
+}
+
+export interface RubricResult {
+  totalScore: number;
+  maxScore: 10;
+  ruleScore: number;
+  applyScore: number;
+  verdictScore: number;
+  missingSections: string[];
+  verdictFeedback: string;
+  aiGradingPrompt: string;
 }
 
 const PERSONA_SETS = [
@@ -35,12 +54,73 @@ const COURSE_NAMES: Record<string, string> = {
   LAW2101: 'ทรัพย์สิน',
   LAW2102: 'หนี้ และละเมิด',
   LAW2103: 'เอกเทศสัญญา',
+  LAW2104: 'กฎหมายรัฐธรรมนูญ',
   LAW2105: 'ครอบครัวและมรดก',
   LAW2106: 'กฎหมายอาญา 1 (ภาคทั่วไป)',
   LAW3101: 'กฎหมายอาญา 2-3 (ภาคความผิด)',
+  LAW3102: 'ห้างหุ้นส่วนและบริษัท',
+  LAW3103: 'กฎหมายครอบครัว',
   LAW3104: 'วิธีพิจารณาความแพ่ง',
-  LAW3105: 'วิธีพิจารณาความอาญา'
+  LAW3105: 'วิธีพิจารณาความอาญา',
+  LAW4104: 'กฎหมายแรงงาน'
 };
+
+function buildVerdictOptions(deka: DekaEntry): VerdictOption[] {
+  const hay = `${deka.title} ${deka.holding} ${deka.sections.join(' ')}`;
+
+  if (hay.includes('โมฆะ') && hay.includes('โมฆียะ')) {
+    const voidWins = /เป็นโมฆะ|ตกเป็นโมฆะ/.test(deka.holding) && !/เพียงโมฆียะ/.test(deka.holding);
+    return [
+      { id: 'v1', label: 'นิติกรรมตกเป็นโมฆะ (เสียเปล่าตั้งแต่ต้น)', isCorrect: voidWins },
+      { id: 'v2', label: 'นิติกรรมเป็นโมฆียะ (บอกล้าง / ให้สัตยาบันได้)', isCorrect: !voidWins },
+      { id: 'v3', label: 'นิติกรรมสมบูรณ์ใช้บังคับได้ทันที', isCorrect: false }
+    ];
+  }
+
+  if (deka.sections.includes('ccc-1382') && deka.sections.includes('ccc-1299')) {
+    return [
+      { id: 'v1', label: 'ยกสิทธิครอบครองปรปักษ์ขึ้นต่อสู้บุคคลภายนอกผู้สุจริตได้', isCorrect: false },
+      { id: 'v2', label: 'ไม่อาจยกสิทธิครอบครองปรปักษ์ที่ยังไม่จดทะเบียนยันบุคคลภายนอกผู้สุจริตได้', isCorrect: true }
+    ];
+  }
+
+  if (deka.sections.includes('pc-68') && deka.sections.includes('pc-69')) {
+    const excess = /เกินสมควรแก่เหตุ/.test(deka.holding);
+    return [
+      { id: 'v1', label: 'ป้องกันโดยชอบด้วยกฎหมายพอสมควรแก่เหตุ (ไม่มีความผิด)', isCorrect: !excess },
+      { id: 'v2', label: 'ป้องกันเกินสมควรแก่เหตุ (มีความผิดแต่ศาลลดโทษได้)', isCorrect: excess }
+    ];
+  }
+
+  if (deka.sections.includes('pc-334') && deka.sections.includes('pc-352')) {
+    const theft = /ลักทรัพย์/.test(deka.holding);
+    return [
+      { id: 'v1', label: 'ผิดฐานลักทรัพย์ (แย่งการครอบครอง)', isCorrect: theft },
+      { id: 'v2', label: 'ผิดฐานยักยอก (ครอบครองอยู่แล้วเบียดบัง)', isCorrect: !theft }
+    ];
+  }
+
+  if (deka.sections.includes('pc-341') && /ผิดสัญญาทางแพ่ง/.test(deka.holding)) {
+    return [
+      { id: 'v1', label: 'ผิดอาญาฐานฉ้อโกง (หลอกลวงตั้งแต่ต้น)', isCorrect: false },
+      { id: 'v2', label: 'เป็นเพียงผิดสัญญาทางแพ่ง ไม่ผิดฉ้อโกง', isCorrect: true }
+    ];
+  }
+
+  if (/คอมพิวเตอร์/.test(hay) && /หมิ่นประมาท/.test(hay)) {
+    const isDefamation = /ไม่ผิด พ\.ร\.บ\.คอมพิวเตอร์|หมิ่นประมาท/.test(deka.holding);
+    return [
+      { id: 'v1', label: 'ผิด พ.ร.บ.คอมพิวเตอร์ ม.14(1)', isCorrect: !isDefamation },
+      { id: 'v2', label: 'ผิดฐานหมิ่นประมาทตาม ป.อ. (ไม่เข้า พ.ร.บ.คอมพิวเตอร์ ม.14(1))', isCorrect: isDefamation }
+    ];
+  }
+
+  const negativeOutcome = /ไม่ได้|ไม่ชอบ|ยกฟ้อง|ระงับ|โมฆะ|ฟังไม่ขึ้น|หลุดพ้น|ไม่เป็นความผิด/.test(deka.holding);
+  return [
+    { id: 'v1', label: 'ข้ออ้าง / คำฟ้องฟังขึ้น หรือมีผลสมบูรณ์ตามกฎหมาย', isCorrect: !negativeOutcome },
+    { id: 'v2', label: 'ข้ออ้างฟังไม่ขึ้น / ไม่ชอบด้วยกฎหมาย หรือต้องห้ามตามหลักกฎหมาย', isCorrect: negativeOutcome }
+  ];
+}
 
 function buildPromptByArea(deka: DekaEntry, persona: (typeof PERSONA_SETS)[number]): {
   prompt: string;
@@ -112,6 +192,7 @@ export function generateQuestionFromDeka(deka: DekaEntry, variantSeed = 0): Gene
     scenarioTitle: deka.title,
     prompt,
     questionAsk,
+    verdictOptions: buildVerdictOptions(deka),
     hints: {
       level1Course: `${courseCode} — ${courseName} (แนว${deka.relationType})`,
       level2Sections: deka.sections,
@@ -129,6 +210,93 @@ export function generateQuestionFromDeka(deka: DekaEntry, variantSeed = 0): Gene
             ? 'ต้องปรับบทกฎหมายหลายมาตราคู่กัน หากอ้างมาตราเดียวคะแนนจะไม่ครบ'
             : 'วางหลักกฎหมายตามตัวบทให้แม่นแล้วปรับข้อเท็จจริงทีละองค์ประกอบ'
     }
+  };
+}
+
+export function gradeWrittenAnswer(
+  question: GeneratedQuestion,
+  input: {
+    rule: string;
+    application: string;
+    conclusion: string;
+    selectedVerdictId: string | null;
+  }
+): RubricResult {
+  const combined = normalizeDigits(`${input.rule} ${input.application} ${input.conclusion}`);
+  const sections = question.modelAnswer.sections;
+
+  const matchedSections: string[] = [];
+  const missingSections: string[] = [];
+  for (const secId of sections) {
+    const secNum = secId.split('-')[1];
+    if (combined.includes(secNum)) matchedSections.push(secId);
+    else missingSections.push(secId);
+  }
+
+  // 1. Rule Score (max 3)
+  const ruleRatio = sections.length > 0 ? matchedSections.length / sections.length : 1;
+  const ruleScore = Math.round(ruleRatio * 3);
+
+  // 2. Application Score (max 5)
+  const candidateTerms = [
+    'โมฆะ', 'โมฆียะ', 'เจตนา', 'ประมาท', 'สุจริต', 'ทุจริต', 'ครอบครอง',
+    'เปิดเผย', 'สงบ', 'ค่าสินไหม', 'ผิดนัด', 'บอกเลิก', 'หลักฐานเป็นหนังสือ',
+    'สินสมรส', 'ทายาท', 'ป้องกัน', 'พยายาม', 'ตัวการ', 'ลักทรัพย์', 'ยักยอก',
+    'ฉ้อโกง', 'อำนาจฟ้อง', 'เคลือบคลุม', 'ฟ้องซ้ำ', 'อุทธรณ์', 'ล้มละลาย',
+    'ศาลแขวง', 'องค์คณะ', 'ผู้เสียหายโดยนิตินัย', 'ค่าชดเชย'
+  ];
+  const targetKeywords = candidateTerms.filter((t) =>
+    `${question.deka.title} ${question.deka.holding}`.includes(t)
+  );
+  const matchedKeywords = targetKeywords.filter((t) => combined.includes(t));
+  const kwRatio = targetKeywords.length > 0 ? matchedKeywords.length / targetKeywords.length : 0.6;
+  const depthBonus = input.application.trim().length >= 45 ? 2 : input.application.trim().length >= 15 ? 1 : 0;
+  const applyScore = Math.min(5, Math.round(kwRatio * 3) + depthBonus);
+
+  // 3. Verdict Score (max 2)
+  const chosen = question.verdictOptions.find((v) => v.id === input.selectedVerdictId);
+  const verdictScore = chosen?.isCorrect ? 2 : 0;
+  const verdictFeedback = !chosen
+    ? 'ยังไม่ได้เลือกคำฟันธงเบื้องต้น (0/2)'
+    : chosen.isCorrect
+      ? 'ฟันธงตรงตามแนวคำพิพากษาศาลฎีกา (+2)'
+      : 'คำฟันธงคลาดเคลื่อนจากแนวคำพิพากษาศาลฎีกา (0/2) — ระวังการปรับบทกลับด้าน';
+
+  const totalScore = Math.min(10, ruleScore + applyScore + verdictScore);
+
+  const aiGradingPrompt = [
+    'กรุณาทำหน้าที่เป็นอาจารย์ตรวจข้อสอบคณะนิติศาสตร์ มหาวิทยาลัยรามคำแหง / เนติบัณฑิต',
+    `วิชา: ${question.courseCode}`,
+    `โจทย์: ${question.prompt}`,
+    `คำถาม: ${question.questionAsk}`,
+    '',
+    `ธงคำตอบอ้างอิง (ฎีกาที่ ${question.modelAnswer.dekaNo}):`,
+    `- มาตราที่เกี่ยวข้อง: ${sections.map((s) => s.replace('-', ' ม.')).join(', ')}`,
+    `- แนววินิจฉัย: ${question.modelAnswer.holding}`,
+    '',
+    'คำตอบของผู้เรียน:',
+    `1) วางหลักกฎหมาย: ${input.rule.trim() || '(ไม่ได้เขียน)'}`,
+    `2) วินิจฉัย/ปรับบท: ${input.application.trim() || '(ไม่ได้เขียน)'}`,
+    `3) สรุป: ${input.conclusion.trim() || '(ไม่ได้เขียน)'}`,
+    chosen ? `- คำฟันธงที่เลือก: ${chosen.label}` : '',
+    '',
+    'กรุณาตรวจให้คะแนนเต็ม 10 คะแนน (แบ่งเป็น วางหลัก 3 / วินิจฉัยปรับบท 5 / สรุป 2):',
+    '1. ชี้จุดที่ได้คะแนนและจุดที่ถูกหักคะแนนอย่างตรงไปตรงมา',
+    '2. ระบุมาตราหรือองค์ประกอบที่ผู้เรียนตกหล่นหรือปรับบทคลาดเคลื่อน',
+    '3. ช่วยเกลาสำนวนภาษากฎหมายให้สละสลวยแบบที่ใช้ตอบในห้องสอบจริง'
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  return {
+    totalScore,
+    maxScore: 10,
+    ruleScore,
+    applyScore,
+    verdictScore,
+    missingSections,
+    verdictFeedback,
+    aiGradingPrompt
   };
 }
 

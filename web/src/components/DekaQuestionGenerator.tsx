@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Eye, EyeOff, HelpCircle, Shuffle, X } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, HelpCircle, Shuffle, X } from 'lucide-react';
 import type { DekaEntry, LawSection, RUCourse, WritingConnector } from '../types';
 import { db, recordStudyReview } from '../lib/db';
 import { loadDekasIndex, loadSectionById, loadWritingKit } from '../lib/dataLoader';
-import { normalizeDigits } from '../lib/search';
 import {
   generateQuestionFromDeka,
+  gradeWrittenAnswer,
   pickRandomDeka,
   type GeneratedQuestion
 } from '../lib/questionGenerator';
@@ -38,6 +38,8 @@ export function DekaQuestionGenerator({
   const [application, setApplication] = useState('');
   const [conclusion, setConclusion] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [selectedVerdictId, setSelectedVerdictId] = useState<string | null>(null);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [connectors, setConnectors] = useState<WritingConnector[]>([]);
   const [showConnectors, setShowConnectors] = useState(false);
 
@@ -77,6 +79,8 @@ export function DekaQuestionGenerator({
     setQuestion(generateQuestionFromDeka(picked, nextSeed));
     setHintLevel(0);
     setShowAnswer(false);
+    setSelectedVerdictId(null);
+    setCopiedPrompt(false);
     setChecks([false, false, false]);
     setPrimarySectionText(null);
   }
@@ -128,34 +132,26 @@ export function DekaQuestionGenerator({
     handleRandomize();
   }
 
-  const autoCheck = useMemo(() => {
+  const rubric = useMemo(() => {
     if (!question) return null;
-    const combined = normalizeDigits(`${rule} ${application} ${conclusion}`);
-    if (combined.trim().length < 5) return null;
-
-    const matchedSections = question.modelAnswer.sections.filter((secId) => {
-      const secNum = secId.split('-')[1];
-      return combined.includes(secNum);
+    return gradeWrittenAnswer(question, {
+      rule,
+      application,
+      conclusion,
+      selectedVerdictId
     });
+  }, [question, rule, application, conclusion, selectedVerdictId]);
 
-    const candidateTerms = [
-      'โมฆะ', 'โมฆียะ', 'เจตนา', 'ประมาท', 'สุจริต', 'ทุจริต', 'ครอบครอง',
-      'เปิดเผย', 'สงบ', 'ค่าสินไหม', 'ผิดนัด', 'บอกเลิก', 'หลักฐานเป็นหนังสือ',
-      'สินสมรส', 'ทายาท', 'ป้องกัน', 'พยายาม', 'ตัวการ', 'ลักทรัพย์', 'ยักยอก',
-      'ฉ้อโกง', 'อำนาจฟ้อง', 'เคลือบคลุม', 'ฟ้องซ้ำ', 'อุทธรณ์', 'ล้มละลาย', 'ศาลแขวง'
-    ];
-    const targetKeywords = candidateTerms.filter((t) =>
-      `${question.deka.title} ${question.deka.holding}`.includes(t)
-    );
-    const matchedKeywords = targetKeywords.filter((t) => combined.includes(t));
-
-    return {
-      matchedSections: matchedSections.length,
-      totalSections: question.modelAnswer.sections.length,
-      matchedKeywords,
-      totalKeywords: targetKeywords.length
-    };
-  }, [question, rule, application, conclusion]);
+  async function handleCopyAiPrompt() {
+    if (!rubric || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(rubric.aiGradingPrompt);
+      setCopiedPrompt(true);
+      setTimeout(() => setCopiedPrompt(false), 2500);
+    } catch {
+      setCopiedPrompt(false);
+    }
+  }
 
   const checkScore = checks.filter(Boolean).length;
 
@@ -352,6 +348,32 @@ export function DekaQuestionGenerator({
               className="w-full rounded-lg border border-hairline bg-paper p-2.5 text-xs text-ink"
             />
 
+            <div className="space-y-2 pt-1">
+              <div className="text-xs font-semibold text-ink">
+                ฟันธงคำตอบเบื้องต้นก่อนดูเฉลย (กันตอบกลับทิศ):
+              </div>
+              <div className="grid gap-1.5 sm:grid-cols-2">
+                {question.verdictOptions.map((opt) => {
+                  const selected = selectedVerdictId === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setSelectedVerdictId(opt.id)}
+                      className={`min-h-[36px] px-3 py-2 rounded-lg border text-xs text-left transition-colors ${
+                        selected
+                          ? 'border-accent bg-accent/10 text-ink font-semibold'
+                          : 'border-hairline bg-paper text-ink-secondary hover:border-ink-muted'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="flex gap-2 pt-1">
               <button
                 onClick={handleSaveDraft}
@@ -381,18 +403,62 @@ export function DekaQuestionGenerator({
                 </span>
               </div>
 
-              {autoCheck && (
-                <div className="rounded-lg border border-hairline bg-paper p-2.5 text-xs space-y-1">
-                  <div className="font-semibold text-ink tabular-nums">
-                    ตรวจคำตอบอัตโนมัติ: อ้างเลขมาตรา {autoCheck.matchedSections}/{autoCheck.totalSections}
-                    {autoCheck.totalKeywords > 0 &&
-                      ` · คำสำคัญกฎหมาย ${autoCheck.matchedKeywords.length}/${autoCheck.totalKeywords}`}
+              {rubric && (
+                <div className="rounded-lg border border-hairline bg-paper p-3 text-xs space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-ink">เกณฑ์ตรวจ 10 คะแนน (ในเครื่อง)</span>
+                    <span className="tabular-nums font-bold text-accent">
+                      {rubric.totalScore}/{rubric.maxScore} คะแนน
+                    </span>
                   </div>
-                  {autoCheck.matchedKeywords.length > 0 && (
-                    <div className="text-[11px] text-ink-muted">
-                      คำสำคัญที่พบในคำตอบ: {autoCheck.matchedKeywords.join(', ')}
+
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-md border border-hairline bg-surface px-2 py-1.5">
+                      <div className="text-[11px] text-ink-muted">วางหลัก (3)</div>
+                      <div className="tabular-nums font-bold text-ink">{rubric.ruleScore}/3</div>
+                    </div>
+                    <div className="rounded-md border border-hairline bg-surface px-2 py-1.5">
+                      <div className="text-[11px] text-ink-muted">ปรับบท (5)</div>
+                      <div className="tabular-nums font-bold text-ink">{rubric.applyScore}/5</div>
+                    </div>
+                    <div className="rounded-md border border-hairline bg-surface px-2 py-1.5">
+                      <div className="text-[11px] text-ink-muted">ฟันธง (2)</div>
+                      <div className="tabular-nums font-bold text-ink">{rubric.verdictScore}/2</div>
+                    </div>
+                  </div>
+
+                  <div className="text-xs text-ink-secondary">{rubric.verdictFeedback}</div>
+
+                  {rubric.missingSections.length > 0 && (
+                    <div className="space-y-1">
+                      <div className="text-[11px] font-semibold text-ink-muted">
+                        มาตราในธงที่ยังไม่พบในคำตอบ:
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {rubric.missingSections.map((secId) => (
+                          <button
+                            key={secId}
+                            type="button"
+                            onClick={() => onOpenSection(secId)}
+                            className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-surface text-xs font-medium text-accent hover:border-accent"
+                          >
+                            ทบทวน {secId.replace('-', ' ม.')}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={handleCopyAiPrompt}
+                    className="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-accent/40 bg-surface px-3 py-2 text-xs font-semibold text-accent hover:bg-subtle"
+                  >
+                    <Copy className="w-4 h-4" strokeWidth={1.5} />
+                    {copiedPrompt
+                      ? 'คัดลอกชุดตรวจแล้ว — วางใน Gemini / ChatGPT ได้เลย'
+                      : 'คัดลอกส่งอาจารย์ AI ตรวจ (ฟรี ไม่ต้องใช้ API)'}
+                  </button>
                 </div>
               )}
 
