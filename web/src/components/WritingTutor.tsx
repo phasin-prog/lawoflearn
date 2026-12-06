@@ -26,6 +26,8 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
 
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [connectorStageFilter, setConnectorStageFilter] = useState<'ALL' | 'rule' | 'fact' | 'apply' | 'rebut' | 'conclude'>('ALL');
+  const [drillCourseFilter, setDrillCourseFilter] = useState('ALL');
 
   useEffect(() => {
     setSubTab(initialSubTab);
@@ -53,6 +55,17 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
     });
   }, [kit, glossaryQuery, categoryFilter]);
 
+  const drillCourses = useMemo(() => {
+    if (!kit) return ['ALL'];
+    return ['ALL', ...new Set(kit.polishDrills.map((d) => d.course))];
+  }, [kit]);
+
+  const filteredDrills = useMemo(() => {
+    if (!kit) return [];
+    if (drillCourseFilter === 'ALL') return kit.polishDrills;
+    return kit.polishDrills.filter((d) => d.course === drillCourseFilter);
+  }, [kit, drillCourseFilter]);
+
   function copyPhrase(id: string, text: string) {
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopiedId(id);
@@ -67,9 +80,9 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
     <div className="space-y-4">
       <div role="tablist" aria-label="หมวดติวเขียนตอบ" className="flex gap-4 border-b border-hairline">
         {[
-          { key: 'guide', label: 'โครงสร้างข้อเขียน' },
-          { key: 'polish', label: 'เกลาภาษากฎหมาย' },
-          { key: 'glossary', label: `คลังศัพท์ (${kit.glossary.length})` }
+          { key: 'guide', label: `โครงสร้าง & วลีเชื่อม (${kit.connectors.length})` },
+          { key: 'polish', label: `เกลาภาษา (${kit.polishDrills.length})` },
+          { key: 'glossary', label: `คลังศัพท์ & ถ้อยคำ (${kit.glossary.length})` }
         ].map((t) => (
           <button
             key={t.key}
@@ -143,8 +156,32 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
           )}
 
           <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
-            <h4 className="text-xs font-bold text-ink">คำเชื่อมมาตรฐาน (แตะเพื่อคัดลอก)</h4>
-            {(['rule', 'fact', 'apply', 'rebut', 'conclude'] as const).map((stage) => (
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h4 className="text-xs font-bold text-ink">
+                คลังคำเชื่อมและถ้อยคำมาตรฐาน (แตะเพื่อคัดลอก)
+              </h4>
+              <span className="tabular-nums text-[11px] text-ink-muted">
+                {kit.connectors.length} วลี
+              </span>
+            </div>
+            <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+              {(['ALL', 'rule', 'fact', 'apply', 'rebut', 'conclude'] as const).map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setConnectorStageFilter(st)}
+                  className={`min-h-[30px] shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
+                    connectorStageFilter === st
+                      ? 'bg-ink text-paper border-ink'
+                      : 'bg-paper text-ink-secondary border-hairline'
+                  }`}
+                >
+                  {st === 'ALL' ? 'ทุกขั้นตอน' : STAGE_LABELS[st]}
+                </button>
+              ))}
+            </div>
+            {(['rule', 'fact', 'apply', 'rebut', 'conclude'] as const)
+              .filter((stage) => connectorStageFilter === 'ALL' || connectorStageFilter === stage)
+              .map((stage) => (
               <div key={stage} className="space-y-1.5">
                 <div className="text-xs font-semibold text-accent">{STAGE_LABELS[stage]}</div>
                 <div className="space-y-1.5">
@@ -176,7 +213,23 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
 
       {subTab === 'polish' && (
         <div className="space-y-3">
-          {kit.polishDrills.map((d, idx) => {
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {drillCourses.map((c) => (
+              <button
+                key={c}
+                onClick={() => setDrillCourseFilter(c)}
+                className={`min-h-[32px] shrink-0 px-2.5 py-1 rounded-md text-xs font-medium border ${
+                  drillCourseFilter === c
+                    ? 'bg-ink text-paper border-ink'
+                    : 'bg-surface text-ink-secondary border-hairline'
+                }`}
+              >
+                {c === 'ALL' ? `ทุกวิชา (${kit.polishDrills.length})` : c}
+              </button>
+            ))}
+          </div>
+
+          {filteredDrills.map((d, idx) => {
             const isOpen = Boolean(revealedDrills[d.id]);
             return (
               <div key={d.id} className="rounded-xl border border-hairline bg-surface p-4 space-y-2.5">
@@ -294,8 +347,20 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                   <div className="text-xs text-ink-muted">ภาษาพูด: “{g.plainThai}”</div>
 
                   <p className="text-xs text-ink-secondary leading-relaxed">{g.meaning}</p>
-                  <div className="font-law border-l-2 border-hairline pl-3 text-xs text-ink leading-relaxed">
-                    “{g.usageExample}”
+                  <div className="font-law border-l-2 border-hairline pl-3 text-xs text-ink leading-relaxed flex items-start justify-between gap-2">
+                    <span>“{g.usageExample}”</span>
+                    <button
+                      type="button"
+                      onClick={() => copyPhrase(`ex-${g.id}`, g.usageExample)}
+                      aria-label={`คัดลอกตัวอย่าง ${g.term}`}
+                      className="min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded border border-hairline bg-paper text-ink-muted hover:text-accent shrink-0"
+                    >
+                      {copiedId === `ex-${g.id}` ? (
+                        <Check className="w-3 h-3 text-success" strokeWidth={1.75} />
+                      ) : (
+                        <Copy className="w-3 h-3" strokeWidth={1.5} />
+                      )}
+                    </button>
                   </div>
 
                   {g.relatedTerms.length > 0 && (
