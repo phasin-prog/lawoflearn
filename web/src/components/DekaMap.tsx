@@ -2,30 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, BookOpen, PenTool, Search } from 'lucide-react';
 import type { DekaEntry, SectionDekaCluster } from '../types';
 import { loadDekasBySection, loadDekasIndex } from '../lib/dataLoader';
+import {
+  formatSectionRef,
+  getLawCodeFromSectionId,
+  LAW_CODE_OPTIONS,
+  parseSectionSortKey
+} from '../lib/lawLabels';
 
 interface DekaMapProps {
   selectedCode: string;
   onOpenSection: (sectionId: string) => void;
   onPracticeSection?: (sectionId: string) => void;
-}
-
-const CODE_LABEL: Record<string, string> = {
-  ccc: 'ป.พ.พ.',
-  pc: 'ป.อ.',
-  cpc: 'ป.วิ.พ.',
-  ccp: 'ป.วิ.อ.',
-  constitution: 'รธน.',
-  court: 'พระธรรมนูญศาลฯ',
-  district: 'พ.ร.บ.ศาลแขวงฯ',
-  bankruptcy: 'พ.ร.บ.ล้มละลาย',
-  labor: 'แรงงาน',
-  consumer: 'ผู้บริโภค',
-  computer: 'พ.ร.บ.คอมพิวเตอร์'
-};
-
-function formatSectionLabel(sectionId: string): string {
-  const [code, sec] = sectionId.split('-');
-  return `${CODE_LABEL[code] || code.toUpperCase()} ม.${sec}`;
 }
 
 export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: DekaMapProps) {
@@ -82,14 +69,19 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
       .filter(([secId]) => {
         if (!query.trim()) return true;
         const q = query.trim().toLowerCase();
-        return secId.toLowerCase().includes(q) || formatSectionLabel(secId).toLowerCase().includes(q);
+        return secId.toLowerCase().includes(q) || formatSectionRef(secId).toLowerCase().includes(q);
       })
       .map(([secId, cluster]) => ({
         secId,
         dekaCount: cluster.dekaIds.length,
         coCount: cluster.coSections.length
       }))
-      .sort((a, b) => b.dekaCount - a.dekaCount);
+      .sort((a, b) => {
+        const cA = getLawCodeFromSectionId(a.secId);
+        const cB = getLawCodeFromSectionId(b.secId);
+        if (cA !== cB) return cA.localeCompare(cB);
+        return parseSectionSortKey(a.secId) - parseSectionSortKey(b.secId);
+      });
   }, [bySection, codeFilter, query]);
 
   useEffect(() => {
@@ -172,16 +164,11 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
             className="rounded-lg border border-hairline bg-surface px-2.5 py-2 text-xs font-medium text-ink"
           >
             <option value="ALL">ทุกประมวล / พ.ร.บ.</option>
-            <option value="ccc">ป.พ.พ.</option>
-            <option value="pc">ป.อ.</option>
-            <option value="cpc">ป.วิ.พ.</option>
-            <option value="ccp">ป.วิ.อ.</option>
-            <option value="court">พระธรรมนูญศาลฯ</option>
-            <option value="district">พ.ร.บ.ศาลแขวงฯ</option>
-            <option value="bankruptcy">พ.ร.บ.ล้มละลาย</option>
-            <option value="labor">กฎหมายแรงงาน</option>
-            <option value="consumer">คุ้มครองผู้บริโภค</option>
-            <option value="computer">พ.ร.บ.คอมพิวเตอร์</option>
+            {LAW_CODE_OPTIONS.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.label}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -219,7 +206,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                     : 'bg-surface text-ink-secondary border-hairline'
                 }`}
               >
-                {formatSectionLabel(node.secId)} ({node.dekaCount})
+                {formatSectionRef(node.secId)} ({node.dekaCount})
               </button>
             ))}
           </div>
@@ -233,7 +220,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
               <div className="mx-auto max-w-sm rounded-xl border border-accent/30 bg-surface p-4 text-center">
                 <div className="text-[11px] font-semibold text-ink-muted">มาตราตั้งต้น</div>
                 <div className="mt-0.5 text-base font-bold text-ink">
-                  {formatSectionLabel(focusSectionId)}
+                  {formatSectionRef(focusSectionId)}
                 </div>
                 <div className="mt-2.5 flex items-center justify-center gap-2 flex-wrap">
                   <button
@@ -302,7 +289,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                                 : 'bg-paper border-hairline text-ink-secondary'
                             }`}
                           >
-                            {formatSectionLabel(secId)}
+                            {formatSectionRef(secId)}
                           </button>
                         ))}
                       </div>
@@ -331,7 +318,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                             }
                             className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-paper text-xs font-medium text-ink hover:border-accent"
                           >
-                            {formatSectionLabel(secId)}
+                            {formatSectionRef(secId)}
                             {hasOwnMap && ` (${bySection[secId].dekaIds.length})`}
                           </button>
                         );
@@ -386,7 +373,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                             onClick={() => onOpenSection(secId)}
                             className="min-h-[32px] px-2.5 py-0.5 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
                           >
-                            {formatSectionLabel(secId)}
+                            {formatSectionRef(secId)}
                           </button>
                         ))}
                       </div>

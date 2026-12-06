@@ -3,6 +3,7 @@ import { Check, Copy, Eye, EyeOff, HelpCircle, Shuffle, X } from 'lucide-react';
 import type { DekaEntry, LawSection, RUCourse, WritingConnector } from '../types';
 import { db, getDueWeakCaseIds, recordCaseReview, recordStudyReview } from '../lib/db';
 import { loadDekasIndex, loadSectionById, loadWritingKit } from '../lib/dataLoader';
+import { formatLawCode, formatSectionRef, getLawCodeFromSectionId, LAW_CODE_OPTIONS } from '../lib/lawLabels';
 import {
   generateQuestionFromDeka,
   gradeWrittenAnswer,
@@ -27,6 +28,7 @@ export function DekaQuestionGenerator({
   onMasteryChange
 }: DekaQuestionGeneratorProps) {
   const [dekas, setDekas] = useState<DekaEntry[]>([]);
+  const [lawCodeFilter, setLawCodeFilter] = useState<string>('ALL');
   const [courseFilter, setCourseFilter] = useState<string>('ALL');
   const [sourceFilter, setSourceFilter] = useState<'ALL' | 'landmark' | 'archive' | 'interleave' | 'weak'>('ALL');
   const [weakCaseIds, setWeakCaseIds] = useState<string[]>([]);
@@ -83,6 +85,7 @@ export function DekaQuestionGenerator({
         dekaList,
         {
           course: courseFilter,
+          lawCode: lawCodeFilter,
           source: sourceFilter,
           sectionId: initialSectionId || undefined,
           weakIds: overrideWeakIds ?? weakCaseIds
@@ -106,7 +109,7 @@ export function DekaQuestionGenerator({
   useEffect(() => {
     if (dekas.length === 0) return;
     generateNext(dekas, seed);
-  }, [dekas, courseFilter, sourceFilter, initialSectionId]);
+  }, [dekas, lawCodeFilter, courseFilter, sourceFilter, initialSectionId]);
 
   useEffect(() => {
     if (!question) return;
@@ -197,17 +200,38 @@ export function DekaQuestionGenerator({
       <div className="rounded-xl border border-hairline bg-surface p-3.5 space-y-2.5">
         <div className="flex gap-2">
           <select
-            aria-label="เลือกวิชานิติศาสตร์"
-            value={courseFilter}
-            onChange={(e) => setCourseFilter(e.target.value)}
+            aria-label="เลือกประมวลกฎหมายหรือวิชา"
+            value={lawCodeFilter !== 'ALL' ? `code:${lawCodeFilter}` : courseFilter !== 'ALL' ? `course:${courseFilter}` : 'ALL'}
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === 'ALL') {
+                setLawCodeFilter('ALL');
+                setCourseFilter('ALL');
+              } else if (val.startsWith('code:')) {
+                setLawCodeFilter(val.slice(5));
+                setCourseFilter('ALL');
+              } else if (val.startsWith('course:')) {
+                setLawCodeFilter('ALL');
+                setCourseFilter(val.slice(7));
+              }
+            }}
             className="flex-1 rounded-lg border border-hairline bg-paper px-2.5 py-2 text-xs font-medium text-ink"
           >
-            <option value="ALL">ทุกวิชานิติศาสตร์</option>
-            {courses.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.code} — {c.title}
-              </option>
-            ))}
+            <option value="ALL">ทุกประมวลกฎหมาย / พ.ร.บ.</option>
+            <optgroup label="ประมวลกฎหมาย / พ.ร.บ. (แนะนำ)">
+              {LAW_CODE_OPTIONS.map((opt) => (
+                <option key={opt.code} value={`code:${opt.code}`}>
+                  {opt.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="หรือกรองตาม Tag รหัสวิชา">
+              {courses.map((c) => (
+                <option key={c.code} value={`course:${c.code}`}>
+                  Tag: {c.code} — {c.title}
+                </option>
+              ))}
+            </optgroup>
           </select>
           <button
             onClick={handleRandomize}
@@ -248,7 +272,7 @@ export function DekaQuestionGenerator({
               onClick={onClearInitialSection}
               className="min-h-[30px] inline-flex items-center gap-1 rounded-md border border-accent/30 px-2 py-0.5 text-xs font-semibold text-accent"
             >
-              มาตรา {initialSectionId.replace('-', ' ม.')}
+              {formatSectionRef(initialSectionId)}
               <X className="w-3 h-3" strokeWidth={1.5} />
             </button>
           )}
@@ -260,6 +284,7 @@ export function DekaQuestionGenerator({
           <p>ไม่พบฎีกาที่ตรงกับตัวกรองนี้</p>
           <button
             onClick={() => {
+              setLawCodeFilter('ALL');
               setCourseFilter('ALL');
               setSourceFilter('ALL');
               onClearInitialSection?.();
@@ -272,16 +297,21 @@ export function DekaQuestionGenerator({
       ) : (
         <div className="space-y-3">
           <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-accent">
-                {question.courseCode} · {question.deka.relationType}
-              </span>
+            <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="font-bold text-accent">
+                  {formatLawCode(getLawCodeFromSectionId(question.deka.sections[0] || 'ccc-1'))} · {question.deka.relationType}
+                </span>
+                <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                  Tag: {question.courseCode}
+                </span>
+              </div>
               <span className="text-ink-muted">
                 {interleaveLabel ? interleaveLabel : 'โจทย์จำลองจากฎีกา'}
               </span>
             </div>
 
-            <div className="font-law text-[15px] text-ink leading-[1.8]">{question.prompt}</div>
+            <div className="font-law text-[15px] text-ink leading-[1.95]">{question.prompt}</div>
 
             <div className="border-l-2 border-accent pl-3 text-xs font-semibold text-ink leading-relaxed">
               คำถาม: {question.questionAsk}
@@ -313,7 +343,7 @@ export function DekaQuestionGenerator({
                         onClick={() => onOpenSection(secId)}
                         className="min-h-[32px] px-2.5 py-0.5 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
                       >
-                        {secId.replace('-', ' ม.')}
+                        {formatSectionRef(secId)}
                       </button>
                     ))}
                   </div>
@@ -502,7 +532,7 @@ export function DekaQuestionGenerator({
                             onClick={() => onOpenSection(secId)}
                             className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-surface text-xs font-medium text-accent hover:border-accent"
                           >
-                            ทบทวน {secId.replace('-', ' ม.')}
+                            ทบทวน {formatSectionRef(secId)}
                           </button>
                         ))}
                       </div>
@@ -548,7 +578,7 @@ export function DekaQuestionGenerator({
                     onClick={() => onOpenSection(secId)}
                     className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-paper text-xs font-medium text-ink"
                   >
-                    อ่าน {secId.replace('-', ' ม.')}
+                    อ่าน {formatSectionRef(secId)}
                   </button>
                 ))}
               </div>

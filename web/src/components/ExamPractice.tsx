@@ -3,6 +3,7 @@ import { Eye, EyeOff, RefreshCw } from 'lucide-react';
 import type { CaseEntry, LawSection, RUCourse } from '../types';
 import { db, recordStudyReview } from '../lib/db';
 import { loadCasesIndex, loadSectionById } from '../lib/dataLoader';
+import { formatSectionRef } from '../lib/lawLabels';
 import { DekaQuestionGenerator } from './DekaQuestionGenerator';
 import { WritingTutor } from './WritingTutor';
 
@@ -307,7 +308,7 @@ export function ExamPractice({
                         onClick={() => onOpenSection(secId)}
                         className="min-h-[32px] px-2.5 py-0.5 rounded-md border border-hairline bg-paper text-xs font-medium text-ink"
                       >
-                        {secId.replace('-', ' ม.')}
+                        {formatSectionRef(secId)}
                       </button>
                     ))}
                   </div>

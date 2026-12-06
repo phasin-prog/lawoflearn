@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CaseEntry } from '../types';
 import { loadCasesIndex } from '../lib/dataLoader';
+import { formatSectionRef } from '../lib/lawLabels';
 import { WritingTutor } from './WritingTutor';
 
 interface CaseLibraryProps {
@@ -126,7 +127,7 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
                           onClick={() => onOpenSection(secId)}
                           className="min-h-[32px] rounded-md border border-hairline bg-paper px-2.5 py-0.5 text-xs font-medium text-ink hover:border-accent"
                         >
-                          {secId.replace('-', ' ม.')}
+                          {formatSectionRef(secId)}
                         </button>
                       ))}
                     </div>

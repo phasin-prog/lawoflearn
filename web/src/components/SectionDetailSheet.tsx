@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, BookmarkCheck, Check, Save, X } from 'lucide-react';
+import { Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Save, X } from 'lucide-react';
 import type { DekaEntry, LawSection, SectionCaseLink, SectionDekaCluster } from '../types';
 import { db } from '../lib/db';
 import {
+  inferShardForSectionId,
   loadCasesBySection,
   loadDekasBySection,
   loadDekasIndex,
+  loadLawShard,
   loadSectionById
 } from '../lib/dataLoader';
+import {
+  formatLawFullName,
+  formatLegalParagraphs,
+  formatSectionRef,
+  getLawCodeFromSectionId
+} from '../lib/lawLabels';
+
+const CCC_SHARD_ORDER = ['ccc-b1', 'ccc-b2', 'ccc-b3a', 'ccc-b3b', 'ccc-b4', 'ccc-b5', 'ccc-b6'];
 
 interface SectionDetailSheetProps {
   sectionId: string | null;
@@ -32,16 +42,22 @@ export function SectionDetailSheet({
   const [isMastered, setIsMastered] = useState(false);
   const [noteText, setNoteText] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [prevSection, setPrevSection] = useState<{ id: string; label: string } | null>(null);
+  const [nextSection, setNextSection] = useState<{ id: string; label: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!sectionId) return;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose();
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+      if (e.key === 'ArrowLeft' && prevSection) onNavigateSection(prevSection.id);
+      if (e.key === 'ArrowRight' && nextSection) onNavigateSection(nextSection.id);
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [sectionId, onClose]);
+  }, [sectionId, onClose, prevSection, nextSection, onNavigateSection]);
 
   useEffect(() => {
     if (!sectionId) return;
@@ -51,6 +67,7 @@ export function SectionDetailSheet({
 
     Promise.all([
       loadSectionById(sectionId),
+      loadLawShard(inferShardForSectionId(sectionId)).catch(() => [] as LawSection[]),
       loadCasesBySection(),
       loadDekasIndex(),
       loadDekasBySection(),
@@ -58,9 +75,43 @@ export function SectionDetailSheet({
       db.notes.get(sectionId),
       db.studyProgress.get(sectionId)
     ])
-      .then(([sec, bySec, allDekas, dekasBySec, bm, note, prog]) => {
+      .then(async ([sec, shardList, bySec, allDekas, dekasBySec, bm, note, prog]) => {
         if (!active) return;
         setSection(sec);
+
+        const shardKey = inferShardForSectionId(sectionId);
+        const curIdx = shardList.findIndex((s) => s.id === sectionId);
+        let prevObj: { id: string; label: string } | null = null;
+        let nextObj: { id: string; label: string } | null = null;
+
+        if (curIdx > 0) {
+          const p = shardList[curIdx - 1];
+          prevObj = { id: p.id, label: `ม.${p.section}` };
+        } else if (curIdx === 0 && shardKey.startsWith('ccc-')) {
+          const sIdx = CCC_SHARD_ORDER.indexOf(shardKey);
+          if (sIdx > 0) {
+            const prevShard = await loadLawShard(CCC_SHARD_ORDER[sIdx - 1]).catch(() => []);
+            const last = prevShard[prevShard.length - 1];
+            if (last) prevObj = { id: last.id, label: `ม.${last.section}` };
+          }
+        }
+
+        if (curIdx >= 0 && curIdx < shardList.length - 1) {
+          const n = shardList[curIdx + 1];
+          nextObj = { id: n.id, label: `ม.${n.section}` };
+        } else if (curIdx === shardList.length - 1 && shardKey.startsWith('ccc-')) {
+          const sIdx = CCC_SHARD_ORDER.indexOf(shardKey);
+          if (sIdx >= 0 && sIdx < CCC_SHARD_ORDER.length - 1) {
+            const nextShard = await loadLawShard(CCC_SHARD_ORDER[sIdx + 1]).catch(() => []);
+            const first = nextShard[0];
+            if (first) nextObj = { id: first.id, label: `ม.${first.section}` };
+          }
+        }
+
+        if (!active) return;
+        setPrevSection(prevObj);
+        setNextSection(nextObj);
+
         setCaseLinks(bySec[sectionId] || []);
         const cluster: SectionDekaCluster | undefined = dekasBySec[sectionId];
         if (cluster) {
@@ -141,9 +192,9 @@ export function SectionDetailSheet({
         className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-hairline bg-paper overflow-hidden"
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-hairline bg-surface">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-              {section?.code?.toUpperCase() || sectionId.split('-')[0].toUpperCase()}
+          <div className="min-w-0 pr-2">
+            <span className="text-[11px] font-semibold text-accent block truncate">
+              {formatLawFullName(section?.code || getLawCodeFromSectionId(sectionId))}
             </span>
             <h3 id="section-sheet-title" className="text-base font-bold text-ink">
               มาตรา {section?.section || sectionId.split('-')[1]}
@@ -200,11 +251,41 @@ export function SectionDetailSheet({
               )}
 
               <div
-                className="font-law border-l-2 border-accent pl-4 text-ink leading-[1.85] whitespace-pre-line"
+                className="font-law border-l-2 border-accent pl-4 text-ink leading-[1.95] space-y-3"
                 style={{ fontSize: `${fontSize}px` }}
               >
-                {section.text}
+                {formatLegalParagraphs(section.text).map((para, idx) => (
+                  <p
+                    key={idx}
+                    className={/^\([๐-๙0-9]+\)/.test(para) ? 'pl-4' : 'indent-6'}
+                  >
+                    {para}
+                  </p>
+                ))}
               </div>
+
+              {(prevSection || nextSection) && (
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={!prevSection}
+                    onClick={() => prevSection && onNavigateSection(prevSection.id)}
+                    className="min-h-[38px] inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-ink disabled:opacity-40 hover:border-accent"
+                  >
+                    <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
+                    {prevSection ? `ก่อนหน้า (${prevSection.label})` : 'มาตราแรก'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!nextSection}
+                    onClick={() => nextSection && onNavigateSection(nextSection.id)}
+                    className="min-h-[38px] inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-ink disabled:opacity-40 hover:border-accent"
+                  >
+                    {nextSection ? `ถัดไป (${nextSection.label})` : 'มาตราสุดท้าย'}
+                    <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                </div>
+              )}
 
               {section.relatedSections.length > 0 && (
                 <div className="space-y-2">
@@ -255,7 +336,7 @@ export function SectionDetailSheet({
                           onClick={() => onNavigateSection(coId)}
                           className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
                         >
-                          {coId.replace('-', ' ม.')}
+                          {formatSectionRef(coId)}
                         </button>
                       ))}
                     </div>

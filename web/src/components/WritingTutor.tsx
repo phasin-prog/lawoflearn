@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Eye, EyeOff, Search } from 'lucide-react';
 import type { WritingKit } from '../types';
 import { loadWritingKit } from '../lib/dataLoader';
+import { formatLawCode, formatSectionRef, getLawCodeFromSectionId } from '../lib/lawLabels';
 
 interface WritingTutorProps {
   initialSubTab?: 'guide' | 'polish' | 'glossary';
@@ -27,7 +28,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [connectorStageFilter, setConnectorStageFilter] = useState<'ALL' | 'rule' | 'fact' | 'apply' | 'rebut' | 'conclude'>('ALL');
-  const [drillCourseFilter, setDrillCourseFilter] = useState('ALL');
+  const [drillLawCodeFilter, setDrillLawCodeFilter] = useState('ALL');
 
   useEffect(() => {
     setSubTab(initialSubTab);
@@ -55,16 +56,21 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
     });
   }, [kit, glossaryQuery, categoryFilter]);
 
-  const drillCourses = useMemo(() => {
+  const drillLawCodes = useMemo(() => {
     if (!kit) return ['ALL'];
-    return ['ALL', ...new Set(kit.polishDrills.map((d) => d.course))];
+    const codes = kit.polishDrills
+      .map((d) => getLawCodeFromSectionId(d.sections[0] || 'ccc-1'))
+      .filter(Boolean);
+    return ['ALL', ...new Set(codes)];
   }, [kit]);
 
   const filteredDrills = useMemo(() => {
     if (!kit) return [];
-    if (drillCourseFilter === 'ALL') return kit.polishDrills;
-    return kit.polishDrills.filter((d) => d.course === drillCourseFilter);
-  }, [kit, drillCourseFilter]);
+    if (drillLawCodeFilter === 'ALL') return kit.polishDrills;
+    return kit.polishDrills.filter(
+      (d) => getLawCodeFromSectionId(d.sections[0] || 'ccc-1') === drillLawCodeFilter
+    );
+  }, [kit, drillLawCodeFilter]);
 
   function copyPhrase(id: string, text: string) {
     navigator.clipboard?.writeText(text).catch(() => {});
@@ -145,7 +151,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                           onClick={() => onOpenSection(secId)}
                           className="min-h-[30px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-accent"
                         >
-                          อ่าน {secId.replace('-', ' ม.')}
+                          อ่าน {formatSectionRef(secId)}
                         </button>
                       ))}
                     </div>
@@ -214,27 +220,33 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
       {subTab === 'polish' && (
         <div className="space-y-3">
           <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {drillCourses.map((c) => (
+            {drillLawCodes.map((code) => (
               <button
-                key={c}
-                onClick={() => setDrillCourseFilter(c)}
+                key={code}
+                onClick={() => setDrillLawCodeFilter(code)}
                 className={`min-h-[32px] shrink-0 px-2.5 py-1 rounded-md text-xs font-medium border ${
-                  drillCourseFilter === c
+                  drillLawCodeFilter === code
                     ? 'bg-ink text-paper border-ink'
                     : 'bg-surface text-ink-secondary border-hairline'
                 }`}
               >
-                {c === 'ALL' ? `ทุกวิชา (${kit.polishDrills.length})` : c}
+                {code === 'ALL' ? `ทุกประมวลฯ (${kit.polishDrills.length})` : formatLawCode(code)}
               </button>
             ))}
           </div>
 
           {filteredDrills.map((d, idx) => {
             const isOpen = Boolean(revealedDrills[d.id]);
+            const lawCode = getLawCodeFromSectionId(d.sections[0] || 'ccc-1');
             return (
               <div key={d.id} className="rounded-xl border border-hairline bg-surface p-4 space-y-2.5">
-                <div className="text-xs font-semibold text-accent">
-                  แบบฝึกที่ {idx + 1} · {d.course}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-accent">
+                    แบบฝึกที่ {idx + 1} · {formatLawCode(lawCode)}
+                  </span>
+                  <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                    Tag: {d.course}
+                  </span>
                 </div>
                 <div className="border-l-2 border-hairline pl-3 text-xs text-ink-secondary">
                   <strong className="text-ink">ภาษาพูด: </strong>“{d.plain}”
@@ -270,7 +282,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                           onClick={() => onOpenSection(secId)}
                           className="min-h-[32px] rounded-md border border-hairline bg-paper px-2.5 py-0.5 text-xs font-medium text-ink"
                         >
-                          อ่าน {secId.replace('-', ' ม.')}
+                          อ่าน {formatSectionRef(secId)}
                         </button>
                       ))}
                     </div>
@@ -333,9 +345,12 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
               {filteredGlossary.map((g) => (
                 <article key={g.id} className="rounded-xl border border-hairline bg-surface p-4 space-y-2">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-accent">
-                      {g.category} · {g.course}
-                    </span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="font-semibold text-accent">{g.category}</span>
+                      <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                        Tag: {g.course}
+                      </span>
+                    </div>
                     {g.archiveCount > 0 && (
                       <span className="tabular-nums text-ink-muted">
                         พบในคลังคดี {g.archiveCount} เรื่อง
@@ -389,7 +404,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                           onClick={() => onOpenSection(secId)}
                           className="min-h-[30px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-semibold text-accent"
                         >
-                          {secId.replace('-', ' ม.')}
+                          {formatSectionRef(secId)}
                         </button>
                       ))}
                     </div>

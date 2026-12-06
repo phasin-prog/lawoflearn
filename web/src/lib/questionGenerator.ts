@@ -1,4 +1,5 @@
 import type { DekaEntry } from '../types';
+import { formatSectionRef } from './lawLabels';
 import { normalizeDigits } from './search';
 
 export interface VerdictOption {
@@ -178,7 +179,7 @@ export function generateQuestionFromDeka(deka: DekaEntry, variantSeed = 0): Gene
   const { prompt, questionAsk } = buildPromptByArea(deka, persona);
 
   const checklist = [
-    `ระบุมาตราหลักที่เกี่ยวข้อง (${deka.sections.slice(0, 3).map((s) => s.replace('-', ' ม.')).join(', ')}) พร้อมองค์ประกอบสำคัญ`,
+    `ระบุมาตราหลักที่เกี่ยวข้อง (${deka.sections.slice(0, 3).map(formatSectionRef).join(', ')}) พร้อมองค์ประกอบสำคัญ`,
     `ปรับข้อเท็จจริงเข้ากับแนวคำพิพากษาศาลฎีกา (${deka.relationType})`,
     deka.sections.length > 1
       ? 'วิเคราะห์ความเชื่อมโยงระหว่างมาตราหลักและมาตราพ่วงให้ครบถ้วน'
@@ -201,7 +202,7 @@ export function generateQuestionFromDeka(deka: DekaEntry, variantSeed = 0): Gene
       },
       {
         stage: '2. หลักและข้อยกเว้น',
-        text: deka.sections.slice(0, 3).map((s) => s.replace('-', ' ม.')).join(' + ')
+        text: deka.sections.slice(0, 3).map(formatSectionRef).join(' + ')
       },
       {
         stage: '3. จุดชี้ขาดฎีกา',
@@ -286,7 +287,7 @@ export function gradeWrittenAnswer(
     `คำถาม: ${question.questionAsk}`,
     '',
     `ธงคำตอบอ้างอิง (ฎีกาที่ ${question.modelAnswer.dekaNo}):`,
-    `- มาตราที่เกี่ยวข้อง: ${sections.map((s) => s.replace('-', ' ม.')).join(', ')}`,
+    `- มาตราที่เกี่ยวข้อง: ${sections.map(formatSectionRef).join(', ')}`,
     `- แนววินิจฉัย: ${question.modelAnswer.holding}`,
     '',
     'คำตอบของผู้เรียน:',
@@ -380,6 +381,7 @@ export function pickRandomDeka(
   dekas: DekaEntry[],
   filter: {
     course: string;
+    lawCode?: string;
     source: 'ALL' | 'landmark' | 'archive' | 'weak';
     sectionId?: string;
     weakIds?: string[];
@@ -391,6 +393,9 @@ export function pickRandomDeka(
       if (!filter.weakIds || !filter.weakIds.includes(d.id)) return false;
     }
     if (filter.sectionId && !d.sections.includes(filter.sectionId)) return false;
+    if (filter.lawCode && filter.lawCode !== 'ALL') {
+      if (!d.sections.some((s) => s.startsWith(`${filter.lawCode}-`))) return false;
+    }
     if (filter.course !== 'ALL' && !d.courses.includes(filter.course)) return false;
     if (filter.source === 'landmark' && d.source === 'archive') return false;
     if (filter.source === 'archive' && d.source === 'landmark') return false;
