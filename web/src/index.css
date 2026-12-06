@@ -1,9 +1,69 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --paper: #FAF9F5;
+  --surface: #FFFFFF;
+  --subtle: #F3F1EC;
+  --hairline: #E6E3DC;
+  --ink: #18181B;
+  --ink-secondary: #4B4B53;
+  --ink-muted: #5C5C66;
+  --accent: #8B1E24;
+  --accent-subtle: #F5EBEB;
+  --success: #166534;
+}
+
+.dark {
+  --paper: #111113;
+  --surface: #18181B;
+  --subtle: #222226;
+  --hairline: #2A2A2F;
+  --ink: #F4F4F5;
+  --ink-secondary: #B4B4BC;
+  --ink-muted: #9898A3;
+  --accent: #E06C75;
+  --accent-subtle: #2B1A1C;
+  --success: #4ADE80;
+}
+
+@theme {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-hairline: var(--hairline);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-success: var(--success);
+}
+
 @layer base {
   html {
     font-family: "IBM Plex Sans Thai", system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
+    caret-color: var(--accent);
+    scrollbar-color: var(--hairline) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 }
 
@@ -11,11 +71,18 @@
   font-family: "Sarabun", "IBM Plex Sans Thai", sans-serif;
 }
 
-.dark body {
-  background-color: #111113;
-  color: #F4F4F5;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
 }

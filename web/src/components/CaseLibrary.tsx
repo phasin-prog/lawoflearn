@@ -33,24 +33,23 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
 
   return (
     <div className="space-y-4">
-      {/* Minimal Tab Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[#F3F1EC] dark:bg-[#222226] p-1">
+      <div role="tablist" aria-label="หมวดคลังความรู้" className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1">
         <button
+          role="tab"
+          aria-selected={subTab === 'cases'}
           onClick={() => setSubTab('cases')}
-          className={`rounded-md py-2 text-xs font-semibold transition ${
-            subTab === 'cases'
-              ? 'bg-white dark:bg-[#18181B] text-[#18181B] dark:text-[#F4F4F5]'
-              : 'text-[#71717A] dark:text-[#A1A1AA]'
+          className={`min-h-[36px] rounded-md py-2 text-xs font-semibold transition ${
+            subTab === 'cases' ? 'bg-surface text-ink' : 'text-ink-muted'
           }`}
         >
           คลังงานคดี ({filteredCases.length})
         </button>
         <button
+          role="tab"
+          aria-selected={subTab === 'phrases'}
           onClick={() => setSubTab('phrases')}
-          className={`rounded-md py-2 text-xs font-semibold transition ${
-            subTab === 'phrases'
-              ? 'bg-white dark:bg-[#18181B] text-[#18181B] dark:text-[#F4F4F5]'
-              : 'text-[#71717A] dark:text-[#A1A1AA]'
+          className={`min-h-[36px] rounded-md py-2 text-xs font-semibold transition ${
+            subTab === 'phrases' ? 'bg-surface text-ink' : 'text-ink-muted'
           }`}
         >
           คลังศัพท์ & ภาษากฎหมาย
@@ -65,10 +64,10 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
                 <button
                   key={dt}
                   onClick={() => setDocTypeFilter(dt)}
-                  className={`shrink-0 px-3 py-1 rounded-md text-xs font-medium border ${
+                  className={`min-h-[34px] shrink-0 px-3 py-1 rounded-md text-xs font-medium border ${
                     docTypeFilter === dt
-                      ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113]'
-                      : 'bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA] border-[#E6E3DC] dark:border-[#2A2A2F]'
+                      ? 'bg-ink text-paper border-ink'
+                      : 'bg-surface text-ink-secondary border-hairline'
                   }`}
                 >
                   {dt === 'ALL' ? 'ทุกประเภท' : dt}
@@ -76,13 +75,11 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
               ))}
             </div>
             {courseFilter !== 'ALL' && (
-              <div className="flex items-center justify-between rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] px-3 py-2 text-xs">
-                <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                  วิชา: {courseFilter}
-                </span>
+              <div className="flex items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 text-xs">
+                <span className="font-semibold text-ink">วิชา: {courseFilter}</span>
                 <button
                   onClick={() => setCourseFilter('ALL')}
-                  className="text-[#8B1E24] dark:text-[#E06C75] font-semibold hover:underline"
+                  className="text-accent font-semibold hover:underline"
                 >
                   ล้างตัวกรอง
                 </button>
@@ -90,46 +87,59 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
             )}
           </div>
 
-          <div className="space-y-3">
-            {filteredCases.slice(0, visibleCount).map((c) => (
-              <article
-                key={c.id}
-                className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 space-y-2.5"
+          {filteredCases.length === 0 ? (
+            <div className="rounded-xl border border-hairline bg-surface p-6 text-center space-y-2">
+              <p className="text-xs text-ink-muted">ไม่พบงานคดีที่ตรงกับตัวกรองที่เลือก</p>
+              <button
+                onClick={() => {
+                  setDocTypeFilter('ALL');
+                  setCourseFilter('ALL');
+                }}
+                className="min-h-[34px] rounded-lg border border-hairline bg-paper px-3 py-1.5 text-xs font-semibold text-ink"
               >
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-semibold text-[#8B1E24] dark:text-[#E06C75]">{c.docType}</span>
-                  <span className="text-[#71717A] dark:text-[#A1A1AA]">{c.courses.slice(0, 2).join(' · ')}</span>
-                </div>
-
-                <h4 className="text-sm font-bold text-[#18181B] dark:text-[#F4F4F5] leading-snug">
-                  {c.title}
-                </h4>
-
-                <p className="border-l-2 border-[#E6E3DC] dark:border-[#2A2A2F] pl-3 text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-                  {c.excerpts[0] || c.summary}
-                </p>
-
-                {c.sections.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    {c.sections.slice(0, 8).map((secId) => (
-                      <button
-                        key={secId}
-                        onClick={() => onOpenSection(secId)}
-                        className="rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] px-2 py-0.5 text-[11px] font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
-                      >
-                        {secId.replace('-', ' ม.')}
-                      </button>
-                    ))}
+                ล้างตัวกรองทั้งหมด
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredCases.slice(0, visibleCount).map((c) => (
+                <article
+                  key={c.id}
+                  className="rounded-xl border border-hairline bg-surface p-4 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-accent">{c.docType}</span>
+                    <span className="text-ink-muted">{c.courses.slice(0, 2).join(' · ')}</span>
                   </div>
-                )}
-              </article>
-            ))}
-          </div>
+
+                  <h4 className="text-sm font-bold text-ink leading-snug">{c.title}</h4>
+
+                  <p className="border-l-2 border-hairline pl-3 text-xs text-ink-secondary leading-relaxed">
+                    {c.excerpts[0] || c.summary}
+                  </p>
+
+                  {c.sections.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {c.sections.slice(0, 8).map((secId) => (
+                        <button
+                          key={secId}
+                          onClick={() => onOpenSection(secId)}
+                          className="min-h-[32px] rounded-md border border-hairline bg-paper px-2.5 py-0.5 text-xs font-medium text-ink hover:border-accent"
+                        >
+                          {secId.replace('-', ' ม.')}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
 
           {filteredCases.length > visibleCount && (
             <button
               onClick={() => setVisibleCount((v) => v + 30)}
-              className="w-full py-2.5 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] bg-white dark:bg-[#18181B]"
+              className="min-h-[40px] w-full py-2.5 rounded-lg border border-hairline text-xs font-semibold text-ink bg-surface"
             >
               โหลดเพิ่ม ({filteredCases.length - visibleCount} เรื่อง)
             </button>

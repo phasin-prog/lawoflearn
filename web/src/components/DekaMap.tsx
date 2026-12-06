@@ -106,45 +106,37 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
   }, [activeCluster, dekaById, sourceFilter]);
 
   if (loading) {
-    return <div className="py-10 text-center text-xs text-[#71717A]">กำลังโหลดผังคำพิพากษาศาลฎีกา...</div>;
+    return <div className="py-10 text-center text-xs text-ink-muted">กำลังโหลดผังคำพิพากษาศาลฎีกา...</div>;
   }
 
   return (
     <div className="space-y-4">
-      {/* Editorial Header */}
-      <div className="flex items-baseline justify-between border-b border-[#E6E3DC] dark:border-[#2A2A2F] pb-2.5">
+      <div className="flex items-baseline justify-between border-b border-hairline pb-2.5">
         <div>
-          <h3 className="text-sm font-bold text-[#18181B] dark:text-[#F4F4F5]">
-            ผังคำพิพากษาศาลฎีกาเชื่อมมาตรา
-          </h3>
-          <p className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
-            มาตราตั้งต้น → แนวฎีกา → มาตราพ่วง
-          </p>
+          <h3 className="text-sm font-bold text-ink">ผังคำพิพากษาศาลฎีกาเชื่อมมาตรา</h3>
+          <p className="text-xs text-ink-muted">มาตราตั้งต้น → แนวฎีกา → มาตราพ่วง</p>
         </div>
-        <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
-          {dekas.length} ฎีกา
-        </span>
+        <span className="tabular-nums text-xs font-medium text-ink-muted">{dekas.length} ฎีกา</span>
       </div>
 
-      {/* Mode & Filters */}
       <div className="space-y-2.5">
-        <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[#F3F1EC] dark:bg-[#222226] p-1">
+        <div role="tablist" aria-label="มุมมองผังฎีกา" className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1">
           <button
+            role="tab"
+            aria-selected={mapMode === 'bySection'}
             onClick={() => setMapMode('bySection')}
-            className={`py-1.5 rounded-md text-xs font-semibold transition ${
-              mapMode === 'bySection'
-                ? 'bg-white dark:bg-[#18181B] text-[#18181B] dark:text-[#F4F4F5]'
-                : 'text-[#71717A] dark:text-[#A1A1AA]'
+            className={`min-h-[34px] py-1.5 rounded-md text-xs font-semibold transition ${
+              mapMode === 'bySection' ? 'bg-surface text-ink' : 'text-ink-muted'
             }`}
           >
             ผังรายมาตรา
           </button>
           <button
+            role="tab"
+            aria-selected={mapMode === 'byDeka'}
             onClick={() => setMapMode('byDeka')}
-            className={`py-1.5 rounded-md text-xs font-semibold transition ${
-              mapMode === 'byDeka'
-                ? 'bg-white dark:bg-[#18181B] text-[#18181B] dark:text-[#F4F4F5]'
-                : 'text-[#71717A] dark:text-[#A1A1AA]'
+            className={`min-h-[34px] py-1.5 rounded-md text-xs font-semibold transition ${
+              mapMode === 'byDeka' ? 'bg-surface text-ink' : 'text-ink-muted'
             }`}
           >
             ผังรายฎีกา ({filteredDekas.length})
@@ -153,19 +145,24 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
 
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-2.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
+            <Search
+              className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2"
+              strokeWidth={1.5}
+            />
             <input
               type="search"
+              aria-label="ค้นหาเลขฎีกาหรือมาตรา"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="ค้นเลขฎีกา หรือมาตรา เช่น 1382..."
-              className="w-full rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] pl-8 pr-2.5 py-2 text-xs text-[#18181B] dark:text-[#F4F4F5] focus:outline-none focus:border-[#8B1E24]"
+              className="w-full rounded-lg border border-hairline bg-surface pl-8 pr-2.5 py-2 text-xs text-ink"
             />
           </div>
           <select
+            aria-label="เลือกประมวลกฎหมาย"
             value={codeFilter}
             onChange={(e) => setCodeFilter(e.target.value)}
-            className="rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] px-2.5 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]"
+            className="rounded-lg border border-hairline bg-surface px-2.5 py-2 text-xs font-medium text-ink"
           >
             <option value="ALL">ทุกประมวล</option>
             <option value="ccc">ป.พ.พ.</option>
@@ -184,10 +181,10 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
             <button
               key={s.key}
               onClick={() => setSourceFilter(s.key as 'ALL' | 'archive' | 'landmark')}
-              className={`shrink-0 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
+              className={`min-h-[32px] shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold border ${
                 sourceFilter === s.key
-                  ? 'bg-[#8B1E24] text-white border-[#8B1E24]'
-                  : 'bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA] border-[#E6E3DC] dark:border-[#2A2A2F]'
+                  ? 'bg-accent text-white border-accent'
+                  : 'bg-surface text-ink-secondary border-hairline'
               }`}
             >
               {s.label}
@@ -196,7 +193,6 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
         </div>
       </div>
 
-      {/* MODE 1: Section -> Deka -> Co-Sections */}
       {mapMode === 'bySection' && (
         <div className="space-y-4">
           <div className="flex gap-1.5 overflow-x-auto pb-1">
@@ -204,10 +200,10 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
               <button
                 key={node.secId}
                 onClick={() => setFocusSectionId(node.secId)}
-                className={`shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
+                className={`min-h-[34px] shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold border transition ${
                   focusSectionId === node.secId
-                    ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113]'
-                    : 'bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA] border-[#E6E3DC] dark:border-[#2A2A2F]'
+                    ? 'bg-ink text-paper border-ink'
+                    : 'bg-surface text-ink-secondary border-hairline'
                 }`}
               >
                 {formatSectionLabel(node.secId)} ({node.dekaCount})
@@ -216,23 +212,20 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
           </div>
 
           {!activeCluster ? (
-            <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-6 text-center text-xs text-[#71717A]">
+            <div className="rounded-xl border border-hairline bg-surface p-6 text-center text-xs text-ink-muted">
               ไม่พบผังฎีกาที่ตรงกับตัวกรองนี้
             </div>
           ) : (
-            <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#F3F1EC]/50 dark:bg-[#18181B]/50 p-4">
-              {/* Root Node */}
-              <div className="mx-auto max-w-sm rounded-xl border border-[#8B1E24]/30 dark:border-[#E06C75]/30 bg-white dark:bg-[#18181B] p-4 text-center">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
-                  มาตราตั้งต้น
-                </div>
-                <div className="mt-0.5 text-base font-bold text-[#18181B] dark:text-[#F4F4F5]">
+            <div className="rounded-xl border border-hairline bg-subtle/50 p-4">
+              <div className="mx-auto max-w-sm rounded-xl border border-accent/30 bg-surface p-4 text-center">
+                <div className="text-[11px] font-semibold text-ink-muted">มาตราตั้งต้น</div>
+                <div className="mt-0.5 text-base font-bold text-ink">
                   {formatSectionLabel(focusSectionId)}
                 </div>
                 <div className="mt-2.5 flex items-center justify-center gap-2 flex-wrap">
                   <button
                     onClick={() => onOpenSection(focusSectionId)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] px-3 py-1.5 text-[11px] font-semibold text-[#18181B] dark:text-[#F4F4F5]"
+                    className="min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-hairline bg-paper px-3 py-1.5 text-xs font-semibold text-ink"
                   >
                     <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
                     อ่านตัวบท
@@ -240,7 +233,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                   {onPracticeSection && (
                     <button
                       onClick={() => onPracticeSection(focusSectionId)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#8B1E24] px-3 py-1.5 text-[11px] font-semibold text-white"
+                      className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white"
                     >
                       <PenTool className="w-3.5 h-3.5" strokeWidth={1.5} />
                       สร้างโจทย์จากมาตรานี้
@@ -249,9 +242,8 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                 </div>
               </div>
 
-              {/* Hairline SVG Connector */}
-              <div className="flex justify-center">
-                <svg width="160" height="24" viewBox="0 0 160 24" className="text-[#D4D0C8] dark:text-[#3F3F46]">
+              <div className="flex justify-center" aria-hidden="true">
+                <svg width="160" height="24" viewBox="0 0 160 24" className="text-hairline">
                   <line x1="80" y1="0" x2="80" y2="12" stroke="currentColor" strokeWidth="1.25" />
                   <line x1="20" y1="12" x2="140" y2="12" stroke="currentColor" strokeWidth="1.25" />
                   <line x1="20" y1="12" x2="20" y2="24" stroke="currentColor" strokeWidth="1.25" />
@@ -260,46 +252,41 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                 </svg>
               </div>
 
-              {/* Level 2: Deka Nodes */}
               <div className="space-y-2.5">
                 {activeDekas.length === 0 ? (
-                  <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 text-center text-xs text-[#71717A]">
+                  <div className="rounded-xl border border-hairline bg-surface p-4 text-center text-xs text-ink-muted">
                     ไม่มีฎีกาในตัวกรองที่เลือก
                   </div>
                 ) : (
                   activeDekas.map((d) => (
                     <div
                       key={d.id}
-                      className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3.5 space-y-2"
+                      className="rounded-xl border border-hairline bg-surface p-3.5 space-y-2"
                     >
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-[#8B1E24] dark:text-[#E06C75]">
-                            ฎีกาที่ {d.dekaNo}
-                          </span>
-                          <span className="rounded bg-[#F3F1EC] dark:bg-[#222226] px-1.5 py-0.5 text-[10px] font-semibold text-[#52525B] dark:text-[#A1A1AA]">
+                          <span className="font-bold text-accent">ฎีกาที่ {d.dekaNo}</span>
+                          <span className="rounded bg-subtle px-2 py-0.5 text-[11px] font-semibold text-ink-secondary">
                             {d.relationType}
                           </span>
                         </div>
-                        <span className="text-[10px] text-[#71717A]">
+                        <span className="text-[11px] text-ink-muted">
                           {d.source === 'archive' ? `คลังคดี ${d.citationCount} ครั้ง` : 'ฎีกาแม่บท'}
                         </span>
                       </div>
 
-                      <h4 className="text-xs font-bold text-[#18181B] dark:text-[#F4F4F5]">{d.title}</h4>
-                      <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-                        {d.holding}
-                      </p>
+                      <h4 className="text-xs font-bold text-ink">{d.title}</h4>
+                      <p className="text-xs text-ink-secondary leading-relaxed">{d.holding}</p>
 
-                      <div className="flex flex-wrap gap-1 pt-0.5">
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {d.sections.map((secId) => (
                           <button
                             key={secId}
                             onClick={() => onOpenSection(secId)}
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
+                            className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                               secId === focusSectionId
-                                ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113]'
-                                : 'bg-[#FAF9F5] dark:bg-[#222226] border-[#E6E3DC] dark:border-[#2A2A2F] text-[#52525B] dark:text-[#A1A1AA]'
+                                ? 'bg-ink text-paper border-ink'
+                                : 'bg-paper border-hairline text-ink-secondary'
                             }`}
                           >
                             {formatSectionLabel(secId)}
@@ -311,14 +298,13 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                 )}
               </div>
 
-              {/* Level 3: Co-Cited Sections */}
               {activeCluster.coSections.length > 0 && (
                 <>
-                  <div className="flex justify-center py-1.5 text-[#71717A]">
+                  <div className="flex justify-center py-1.5 text-ink-muted" aria-hidden="true">
                     <ArrowDown className="w-4 h-4" strokeWidth={1.5} />
                   </div>
-                  <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3.5">
-                    <div className="text-[11px] font-semibold text-[#52525B] dark:text-[#A1A1AA] mb-2">
+                  <div className="rounded-xl border border-hairline bg-surface p-3.5">
+                    <div className="text-xs font-semibold text-ink-secondary mb-2">
                       มาตราพ่วงที่ปรับบทคู่กัน (แตะเพื่อสลับผัง)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -330,7 +316,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                             onClick={() =>
                               hasOwnMap ? setFocusSectionId(secId) : onOpenSection(secId)
                             }
-                            className="px-2.5 py-1 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
+                            className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-paper text-xs font-medium text-ink hover:border-accent"
                           >
                             {formatSectionLabel(secId)}
                             {hasOwnMap && ` (${bySection[secId].dekaIds.length})`}
@@ -346,56 +332,60 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
         </div>
       )}
 
-      {/* MODE 2: Deka List */}
       {mapMode === 'byDeka' && (
-        <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] divide-y divide-[#E6E3DC] dark:divide-[#2A2A2F]">
-          {filteredDekas.slice(0, 40).map((d) => {
-            const isOpen = expandedDekaId === d.id;
-            return (
-              <div key={d.id}>
-                <button
-                  onClick={() => setExpandedDekaId(isOpen ? null : d.id)}
-                  className="w-full px-4 py-3 text-left space-y-1 hover:bg-[#FAF9F5] dark:hover:bg-[#222226]"
-                >
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#8B1E24] dark:text-[#E06C75]">
-                        ฎีกาที่ {d.dekaNo}
+        <div className="rounded-xl border border-hairline bg-surface divide-y divide-hairline">
+          {filteredDekas.length === 0 ? (
+            <div className="p-6 text-center text-xs text-ink-muted">
+              ไม่พบฎีกาที่ตรงกับคำค้นหา
+            </div>
+          ) : (
+            filteredDekas.slice(0, 40).map((d) => {
+              const isOpen = expandedDekaId === d.id;
+              return (
+                <div key={d.id}>
+                  <button
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedDekaId(isOpen ? null : d.id)}
+                    className="w-full px-4 py-3 text-left space-y-1 hover:bg-paper"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-accent">ฎีกาที่ {d.dekaNo}</span>
+                        <span className="text-ink-muted">{d.relationType}</span>
+                      </div>
+                      <span className="tabular-nums text-xs text-ink-muted">
+                        {d.sections.length} มาตรา
                       </span>
-                      <span className="text-[#71717A]">{d.relationType}</span>
                     </div>
-                    <span className="text-[#71717A]">{d.sections.length} มาตรา</span>
-                  </div>
-                  <div className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                    {d.title}
-                  </div>
-                </button>
+                    <div className="text-xs font-semibold text-ink">{d.title}</div>
+                  </button>
 
-                {isOpen && (
-                  <div className="border-t border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5]/70 dark:bg-[#111113]/50 px-4 py-3 space-y-2.5">
-                    <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
-                      <strong className="text-[#18181B] dark:text-[#F4F4F5]">ประเด็น: </strong>
-                      {d.issue}
+                  {isOpen && (
+                    <div className="border-t border-hairline bg-paper/70 px-4 py-3 space-y-2.5">
+                      <div className="text-xs text-ink-secondary">
+                        <strong className="text-ink">ประเด็น: </strong>
+                        {d.issue}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {d.sections.map((secId) => (
+                          <button
+                            key={secId}
+                            onClick={() => onOpenSection(secId)}
+                            className="min-h-[32px] px-2.5 py-0.5 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
+                          >
+                            {formatSectionLabel(secId)}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="border-l-2 border-accent pl-3 text-xs text-ink leading-relaxed">
+                        {d.holding}
+                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {d.sections.map((secId) => (
-                        <button
-                          key={secId}
-                          onClick={() => onOpenSection(secId)}
-                          className="px-2 py-0.5 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[11px] font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
-                        >
-                          {formatSectionLabel(secId)}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="border-l-2 border-[#8B1E24] dark:border-[#E06C75] pl-3 text-xs text-[#18181B] dark:text-[#F4F4F5] leading-relaxed">
-                      {d.holding}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
       )}
     </div>

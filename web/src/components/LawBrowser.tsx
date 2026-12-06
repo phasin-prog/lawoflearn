@@ -69,7 +69,6 @@ export function LawBrowser({
 
   return (
     <div className="space-y-4">
-      {/* Code Selector */}
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {codes.map((c) => {
           const active = selectedCode === c.code;
@@ -77,92 +76,96 @@ export function LawBrowser({
             <button
               key={c.code}
               onClick={() => setSelectedCode(c.code)}
-              className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
+              aria-pressed={active}
+              className={`min-h-[36px] shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
                 active
-                  ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113] dark:border-[#F4F4F5]'
-                  : 'bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA] border-[#E6E3DC] dark:border-[#2A2A2F]'
+                  ? 'bg-ink text-paper border-ink'
+                  : 'bg-surface text-ink-secondary border-hairline hover:border-accent'
               }`}
             >
-              {c.shortName} · {c.totalSections}
+              {c.shortName} · <span className="tabular-nums">{c.totalSections}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Mode Switcher */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#E6E3DC] dark:border-[#2A2A2F] pb-2">
-        <span className="text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] truncate">
+      <div className="flex items-center justify-between gap-2 border-b border-hairline pb-2">
+        <span className="text-xs font-semibold text-ink-secondary truncate">
           {hierarchy?.name || 'กำลังโหลด...'}
         </span>
-        <div className="flex gap-3 shrink-0">
+        <div role="tablist" aria-label="รูปแบบการแสดงผลประมวลกฎหมาย" className="flex gap-3 shrink-0">
           {[
             { key: 'tree', label: 'ผังมาตรา' },
             { key: 'deka', label: 'ผังฎีกา' },
             { key: 'list', label: 'เรียงมาตรา' }
-          ].map((m) => (
-            <button
-              key={m.key}
-              onClick={() => setViewMode(m.key as 'tree' | 'deka' | 'list')}
-              className={`pb-1 text-xs font-semibold border-b-2 transition ${
-                viewMode === m.key
-                  ? 'border-[#8B1E24] text-[#8B1E24] dark:border-[#E06C75] dark:text-[#E06C75]'
-                  : 'border-transparent text-[#71717A] dark:text-[#A1A1AA]'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
+          ].map((m) => {
+            const active = viewMode === m.key;
+            return (
+              <button
+                key={m.key}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setViewMode(m.key as 'tree' | 'deka' | 'list')}
+                className={`min-h-[32px] pb-1 text-xs font-semibold border-b-2 transition ${
+                  active ? 'border-accent text-accent' : 'border-transparent text-ink-muted'
+                }`}
+              >
+                {m.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {loading && <div className="py-10 text-center text-xs text-[#71717A]">กำลังโหลดตัวบท...</div>}
+      {loading && <div className="py-10 text-center text-xs text-ink-muted">กำลังโหลดตัวบท...</div>}
 
-      {/* Tree View */}
       {!loading && viewMode === 'tree' && hierarchy && (
-        <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] divide-y divide-[#E6E3DC] dark:divide-[#2A2A2F]">
+        <div className="rounded-xl border border-hairline bg-surface divide-y divide-hairline">
           {hierarchy.tree.map((book) => {
             const isBookOpen = Boolean(expandedBooks[book.title]);
             return (
               <div key={book.title}>
                 <button
+                  aria-expanded={isBookOpen}
                   onClick={() =>
                     setExpandedBooks((prev) => ({ ...prev, [book.title]: !prev[book.title] }))
                   }
-                  className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-[#FAF9F5] dark:hover:bg-[#222226]"
+                  className="min-h-[44px] w-full flex items-center justify-between px-4 py-3 text-left hover:bg-paper"
                 >
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#18181B] dark:text-[#F4F4F5]">
+                  <div className="flex items-center gap-2 text-sm font-bold text-ink">
                     {isBookOpen ? (
-                      <ChevronDown className="w-4 h-4 text-[#8B1E24] dark:text-[#E06C75] shrink-0" strokeWidth={1.5} />
+                      <ChevronDown className="w-4 h-4 text-accent shrink-0" strokeWidth={1.5} />
                     ) : (
-                      <ChevronRight className="w-4 h-4 text-[#71717A] shrink-0" strokeWidth={1.5} />
+                      <ChevronRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.5} />
                     )}
                     <span>{book.title}</span>
                   </div>
-                  <span className="text-[11px] text-[#71717A] shrink-0">{book.count}</span>
+                  <span className="tabular-nums text-xs text-ink-muted shrink-0">{book.count}</span>
                 </button>
 
                 {isBookOpen && (
-                  <div className="border-t border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5]/60 dark:bg-[#111113]/40 divide-y divide-[#E6E3DC] dark:divide-[#2A2A2F]">
+                  <div className="border-t border-hairline bg-paper/70 divide-y divide-hairline">
                     {book.children.map((grp) => {
                       const grpKey = `${book.title}::${grp.title}`;
                       const isGrpOpen = Boolean(expandedGroups[grpKey]);
                       return (
                         <div key={grpKey}>
                           <button
+                            aria-expanded={isGrpOpen}
                             onClick={() =>
                               setExpandedGroups((prev) => ({ ...prev, [grpKey]: !prev[grpKey] }))
                             }
-                            className="w-full flex items-center justify-between px-5 py-2.5 text-left text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA]"
+                            className="min-h-[40px] w-full flex items-center justify-between px-5 py-2.5 text-left text-xs font-semibold text-ink-secondary"
                           >
                             <span className="flex items-center gap-1.5">
                               {isGrpOpen ? (
-                                <ChevronDown className="w-3.5 h-3.5 text-[#8B1E24] dark:text-[#E06C75]" strokeWidth={1.5} />
+                                <ChevronDown className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
                               ) : (
-                                <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" strokeWidth={1.5} />
+                                <ChevronRight className="w-3.5 h-3.5 text-ink-muted" strokeWidth={1.5} />
                               )}
                               {grp.title}
                             </span>
-                            <span className="text-[11px] text-[#71717A]">{grp.count}</span>
+                            <span className="tabular-nums text-xs text-ink-muted">{grp.count}</span>
                           </button>
 
                           {isGrpOpen && (
@@ -171,12 +174,12 @@ export function LawBrowser({
                                 <button
                                   key={s.id}
                                   onClick={() => onOpenSection(s.id)}
-                                  className="w-full text-left rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] px-3 py-2 hover:border-[#8B1E24] transition"
+                                  className="w-full text-left rounded-lg border border-hairline bg-surface px-3 py-2.5 hover:border-accent transition"
                                 >
-                                  <div className="text-xs font-bold text-[#8B1E24] dark:text-[#E06C75]">
+                                  <div className="text-xs font-bold text-accent">
                                     มาตรา {s.section}
                                   </div>
-                                  <div className="font-law text-xs text-[#52525B] dark:text-[#A1A1AA] line-clamp-2 mt-0.5">
+                                  <div className="font-law text-xs text-ink-secondary line-clamp-2 mt-0.5">
                                     {s.preview}
                                   </div>
                                 </button>
@@ -194,7 +197,6 @@ export function LawBrowser({
         </div>
       )}
 
-      {/* Deka Map */}
       {!loading && viewMode === 'deka' && (
         <DekaMap
           selectedCode={selectedCode}
@@ -203,7 +205,6 @@ export function LawBrowser({
         />
       )}
 
-      {/* Flat List View */}
       {!loading && viewMode === 'list' && (
         <div className="space-y-3">
           {shards.length > 1 && (
@@ -212,10 +213,10 @@ export function LawBrowser({
                 <button
                   key={sh}
                   onClick={() => setSelectedShard(sh)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold border ${
                     selectedShard === sh
-                      ? 'bg-[#8B1E24] text-white border-[#8B1E24]'
-                      : 'bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA] border-[#E6E3DC] dark:border-[#2A2A2F]'
+                      ? 'bg-accent text-white border-accent'
+                      : 'bg-surface text-ink-secondary border-hairline'
                   }`}
                 >
                   {sh.toUpperCase()}
@@ -224,24 +225,22 @@ export function LawBrowser({
             </div>
           )}
 
-          <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] divide-y divide-[#E6E3DC] dark:divide-[#2A2A2F]">
+          <div className="rounded-xl border border-hairline bg-surface divide-y divide-hairline">
             {shardSections.map((sec) => (
               <button
                 key={sec.id}
                 onClick={() => onOpenSection(sec.id)}
-                className="w-full text-left px-4 py-3 hover:bg-[#FAF9F5] dark:hover:bg-[#222226] transition"
+                className="w-full text-left px-4 py-3 hover:bg-paper transition"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#8B1E24] dark:text-[#E06C75]">
-                    มาตรา {sec.section}
-                  </span>
+                  <span className="text-xs font-bold text-accent">มาตรา {sec.section}</span>
                   {sec.caseCount > 0 && (
-                    <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+                    <span className="tabular-nums text-xs font-medium text-ink-muted">
                       {sec.caseCount} คดี
                     </span>
                   )}
                 </div>
-                <p className="font-law mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA] line-clamp-2 leading-relaxed">
+                <p className="font-law mt-1 text-xs text-ink-secondary line-clamp-2 leading-relaxed">
                   {sec.text}
                 </p>
               </button>

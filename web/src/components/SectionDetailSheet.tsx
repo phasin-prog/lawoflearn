@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { Bookmark, BookmarkCheck, Check, Save, X } from 'lucide-react';
 import type { DekaEntry, LawSection, SectionCaseLink, SectionDekaCluster } from '../types';
 import { db } from '../lib/db';
-import { loadCasesBySection, loadDekasBySection, loadDekasIndex, loadSectionById } from '../lib/dataLoader';
+import {
+  loadCasesBySection,
+  loadDekasBySection,
+  loadDekasIndex,
+  loadSectionById
+} from '../lib/dataLoader';
 
 interface SectionDetailSheetProps {
   sectionId: string | null;
@@ -28,6 +33,15 @@ export function SectionDetailSheet({
   const [noteText, setNoteText] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!sectionId) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose();
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [sectionId, onClose]);
 
   useEffect(() => {
     if (!sectionId) return;
@@ -115,25 +129,34 @@ export function SectionDetailSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px]">
-      <div className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#111113] overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B]">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="section-sheet-title"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-hairline bg-paper overflow-hidden"
+      >
+        <div className="flex items-center justify-between px-4 py-3 border-b border-hairline bg-surface">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24] dark:text-[#E06C75]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
               {section?.code?.toUpperCase() || sectionId.split('-')[0].toUpperCase()}
             </span>
-            <h3 className="text-base font-bold text-[#18181B] dark:text-[#F4F4F5]">
+            <h3 id="section-sheet-title" className="text-base font-bold text-ink">
               มาตรา {section?.section || sectionId.split('-')[1]}
             </h3>
           </div>
           <div className="flex items-center gap-1.5">
             <button
               onClick={toggleMastered}
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+              aria-pressed={isMastered}
+              className={`min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
                 isMastered
-                  ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113] dark:border-[#F4F4F5]'
-                  : 'bg-white dark:bg-[#18181B] border-[#E6E3DC] dark:border-[#2A2A2F] text-[#52525B] dark:text-[#A1A1AA]'
+                  ? 'bg-ink text-paper border-ink'
+                  : 'bg-surface border-hairline text-ink-secondary'
               }`}
             >
               <Check className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -141,54 +164,51 @@ export function SectionDetailSheet({
             </button>
             <button
               onClick={toggleBookmark}
-              className="p-2 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA]"
-              aria-label="บุ๊กมาร์ก"
+              aria-pressed={isBookmarked}
+              aria-label={isBookmarked ? 'นำออกจากบุ๊กมาร์ก' : 'เพิ่มในบุ๊กมาร์ก'}
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary"
             >
               {isBookmarked ? (
-                <BookmarkCheck className="w-4 h-4 text-[#8B1E24] dark:text-[#E06C75]" strokeWidth={1.75} />
+                <BookmarkCheck className="w-4 h-4 text-accent" strokeWidth={1.75} />
               ) : (
                 <Bookmark className="w-4 h-4" strokeWidth={1.5} />
               )}
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[#52525B] dark:text-[#A1A1AA]"
-              aria-label="ปิด"
+              aria-label="ปิดหน้าต่าง"
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary"
             >
               <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
           {loading ? (
-            <div className="py-12 text-center text-xs text-[#71717A]">กำลังโหลดตัวบท...</div>
+            <div className="py-12 text-center text-xs text-ink-muted">กำลังโหลดตัวบท...</div>
           ) : !section ? (
-            <div className="py-12 text-center text-xs text-[#71717A]">
+            <div className="py-12 text-center text-xs text-ink-muted">
               ไม่พบข้อมูลมาตรานี้ในฐานข้อมูลชุดปัจจุบัน ({sectionId})
             </div>
           ) : (
             <>
-              {/* Hierarchy Breadcrumbs */}
               {section.hierarchy.length > 0 && (
-                <div className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA]">
+                <div className="text-xs font-medium text-ink-muted">
                   {section.hierarchy.join('  /  ')}
                 </div>
               )}
 
-              {/* Book-Style Law Text */}
               <div
-                className="font-law border-l-2 border-[#8B1E24] dark:border-[#E06C75] pl-4 text-[#18181B] dark:text-[#F4F4F5] leading-[1.85] whitespace-pre-line"
+                className="font-law border-l-2 border-accent pl-4 text-ink leading-[1.85] whitespace-pre-line"
                 style={{ fontSize: `${fontSize}px` }}
               >
                 {section.text}
               </div>
 
-              {/* Related Sections */}
               {section.relatedSections.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+                  <h4 className="text-xs font-semibold text-ink-muted">
                     มาตราเชื่อมโยงในตัวบท
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -196,7 +216,7 @@ export function SectionDetailSheet({
                       <button
                         key={relId}
                         onClick={() => onNavigateSection(relId)}
-                        className="px-2.5 py-1 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
+                        className="min-h-[34px] px-2.5 py-1 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
                       >
                         ม.{relId.split('-')[1]}
                       </button>
@@ -205,42 +225,35 @@ export function SectionDetailSheet({
                 </div>
               )}
 
-              {/* Related Dekas Map */}
               {relatedDekas.length > 0 && (
-                <div className="space-y-2.5 pt-2 border-t border-[#E6E3DC] dark:border-[#2A2A2F]">
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#8B1E24] dark:text-[#E06C75]">
+                <div className="space-y-2.5 pt-3 border-t border-hairline">
+                  <h4 className="text-xs font-semibold text-accent">
                     คำพิพากษาศาลฎีกาที่เกี่ยวข้อง ({relatedDekas.length})
                   </h4>
                   <div className="space-y-2">
                     {relatedDekas.map((d) => (
                       <div
                         key={d.id}
-                        className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3.5 space-y-1.5"
+                        className="rounded-xl border border-hairline bg-surface p-3.5 space-y-1.5"
                       >
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">
-                            ฎีกาที่ {d.dekaNo}
-                          </span>
-                          <span className="text-[#71717A] dark:text-[#A1A1AA]">{d.relationType}</span>
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-ink">ฎีกาที่ {d.dekaNo}</span>
+                          <span className="text-ink-muted">{d.relationType}</span>
                         </div>
-                        <div className="text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                          {d.title}
-                        </div>
-                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-                          {d.holding}
-                        </p>
+                        <div className="text-xs font-semibold text-ink">{d.title}</div>
+                        <p className="text-xs text-ink-secondary leading-relaxed">{d.holding}</p>
                       </div>
                     ))}
                   </div>
 
                   {coSections.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                      <span className="text-[11px] text-[#71717A]">มาตราพ่วง:</span>
+                      <span className="text-xs text-ink-muted">มาตราพ่วง:</span>
                       {coSections.map((coId) => (
                         <button
                           key={coId}
                           onClick={() => onNavigateSection(coId)}
-                          className="px-2 py-0.5 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[11px] font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
+                          className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
                         >
                           {coId.replace('-', ' ม.')}
                         </button>
@@ -250,13 +263,12 @@ export function SectionDetailSheet({
                 </div>
               )}
 
-              {/* Real Case Bridge */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E6E3DC] dark:border-[#2A2A2F]">
-                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+              <div className="space-y-2.5 pt-3 border-t border-hairline">
+                <h4 className="text-xs font-semibold text-ink-muted">
                   ตัวอย่างจากงานคดีจริง ({caseLinks.length})
                 </h4>
                 {caseLinks.length === 0 ? (
-                  <p className="text-xs text-[#71717A]">
+                  <p className="text-xs text-ink-muted">
                     ยังไม่มีเอกสารคดีที่อ้างถึงมาตรานี้โดยตรงในคลังตัวอย่าง
                   </p>
                 ) : (
@@ -264,47 +276,39 @@ export function SectionDetailSheet({
                     {caseLinks.map((c) => (
                       <div
                         key={c.id}
-                        className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3.5 space-y-1.5"
+                        className="rounded-xl border border-hairline bg-surface p-3.5 space-y-1.5"
                       >
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="text-[10px] font-semibold uppercase text-[#8B1E24] dark:text-[#E06C75]">
-                            {c.docType}
-                          </span>
-                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate">
-                            {c.title}
-                          </span>
+                          <span className="font-semibold text-accent">{c.docType}</span>
+                          <span className="font-semibold text-ink truncate">{c.title}</span>
                         </div>
-                        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-                          “{c.excerpt}”
-                        </p>
+                        <p className="text-xs text-ink-secondary leading-relaxed">“{c.excerpt}”</p>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Personal Note */}
-              <div className="pt-2 border-t border-[#E6E3DC] dark:border-[#2A2A2F] space-y-2">
+              <div className="pt-3 border-t border-hairline space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
+                  <label htmlFor="section-note-input" className="text-xs font-semibold text-ink-muted">
                     บันทึกย่อส่วนตัว
                   </label>
                   {savedNotice && (
-                    <span className="text-xs font-semibold text-[#166534] dark:text-emerald-400">
-                      บันทึกแล้ว
-                    </span>
+                    <span className="text-xs font-semibold text-success">บันทึกแล้ว</span>
                   )}
                 </div>
                 <textarea
+                  id="section-note-input"
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
                   rows={3}
                   placeholder="จดหลักกฎหมายย่อ หรือข้อสังเกตจากฎีกา..."
-                  className="w-full rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3 text-xs text-[#18181B] dark:text-[#F4F4F5] focus:outline-none focus:border-[#8B1E24]"
+                  className="w-full rounded-xl border border-hairline bg-surface p-3 text-xs text-ink"
                 />
                 <button
                   onClick={saveNote}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] px-3.5 py-2 text-xs font-semibold text-white dark:text-[#111113]"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-paper"
                 >
                   <Save className="w-3.5 h-3.5" strokeWidth={1.5} />
                   บันทึกโน้ต

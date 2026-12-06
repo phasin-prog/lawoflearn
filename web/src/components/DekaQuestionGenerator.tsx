@@ -135,13 +135,13 @@ export function DekaQuestionGenerator({
 
   return (
     <div className="space-y-4">
-      {/* Controls */}
-      <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-3.5 space-y-2.5">
+      <div className="rounded-xl border border-hairline bg-surface p-3.5 space-y-2.5">
         <div className="flex gap-2">
           <select
+            aria-label="เลือกวิชานิติศาสตร์"
             value={courseFilter}
             onChange={(e) => setCourseFilter(e.target.value)}
-            className="flex-1 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] px-2.5 py-2 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]"
+            className="flex-1 rounded-lg border border-hairline bg-paper px-2.5 py-2 text-xs font-medium text-ink"
           >
             <option value="ALL">ทุกวิชานิติศาสตร์</option>
             {courses.map((c) => (
@@ -152,7 +152,7 @@ export function DekaQuestionGenerator({
           </select>
           <button
             onClick={handleRandomize}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#8B1E24] px-3.5 py-2 text-xs font-semibold text-white shrink-0"
+            className="min-h-[38px] inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white shrink-0"
           >
             <Shuffle className="w-3.5 h-3.5" strokeWidth={1.5} />
             สุ่มโจทย์
@@ -169,10 +169,10 @@ export function DekaQuestionGenerator({
               <button
                 key={s.key}
                 onClick={() => setSourceFilter(s.key as 'ALL' | 'landmark' | 'archive')}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium border ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium border ${
                   sourceFilter === s.key
-                    ? 'bg-[#18181B] text-white border-[#18181B] dark:bg-[#F4F4F5] dark:text-[#111113]'
-                    : 'bg-[#FAF9F5] dark:bg-[#222226] text-[#52525B] dark:text-[#A1A1AA] border-[#E6E3DC] dark:border-[#2A2A2F]'
+                    ? 'bg-ink text-paper border-ink'
+                    : 'bg-paper text-ink-secondary border-hairline'
                 }`}
               >
                 {s.label}
@@ -183,7 +183,7 @@ export function DekaQuestionGenerator({
           {initialSectionId && (
             <button
               onClick={onClearInitialSection}
-              className="inline-flex items-center gap-1 rounded-md border border-[#8B1E24]/30 px-2 py-0.5 text-[11px] font-semibold text-[#8B1E24] dark:text-[#E06C75]"
+              className="min-h-[30px] inline-flex items-center gap-1 rounded-md border border-accent/30 px-2 py-0.5 text-xs font-semibold text-accent"
             >
               มาตรา {initialSectionId.replace('-', ' ม.')}
               <X className="w-3 h-3" strokeWidth={1.5} />
@@ -193,56 +193,60 @@ export function DekaQuestionGenerator({
       </div>
 
       {!question ? (
-        <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-6 text-center text-xs text-[#71717A]">
-          ไม่พบฎีกาที่ตรงกับตัวกรองนี้
+        <div className="rounded-xl border border-hairline bg-surface p-6 text-center text-xs text-ink-muted space-y-2">
+          <p>ไม่พบฎีกาที่ตรงกับตัวกรองนี้</p>
+          <button
+            onClick={() => {
+              setCourseFilter('ALL');
+              setSourceFilter('ALL');
+              onClearInitialSection?.();
+            }}
+            className="min-h-[34px] rounded-lg border border-hairline bg-paper px-3 py-1.5 text-xs font-semibold text-ink"
+          >
+            ล้างตัวกรอง
+          </button>
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Exam Question Card */}
-          <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-bold text-[#8B1E24] dark:text-[#E06C75]">
+          <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-accent">
                 {question.courseCode} · {question.deka.relationType}
               </span>
-              <span className="text-[#71717A]">โจทย์จำลองจากฎีกา</span>
+              <span className="text-ink-muted">โจทย์จำลองจากฎีกา</span>
             </div>
 
-            <div className="font-law text-[15px] text-[#18181B] dark:text-[#F4F4F5] leading-[1.8]">
-              {question.prompt}
-            </div>
+            <div className="font-law text-[15px] text-ink leading-[1.8]">{question.prompt}</div>
 
-            <div className="border-l-2 border-[#8B1E24] dark:border-[#E06C75] pl-3 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] leading-relaxed">
+            <div className="border-l-2 border-accent pl-3 text-xs font-semibold text-ink leading-relaxed">
               คำถาม: {question.questionAsk}
             </div>
 
-            {/* Progressive 3-Level Hints */}
             <div className="space-y-2 pt-1">
               <button
                 onClick={() => setHintLevel((lvl) => (lvl < 3 ? lvl + 1 : 0))}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] px-3 py-1.5 text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]"
+                className="min-h-[34px] inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-paper px-3 py-1.5 text-xs font-medium text-ink"
               >
-                <HelpCircle className="w-3.5 h-3.5 text-[#8B1E24] dark:text-[#E06C75]" strokeWidth={1.5} />
+                <HelpCircle className="w-3.5 h-3.5 text-accent" strokeWidth={1.5} />
                 {hintLevel < 3 ? `ขอคำใบ้ (${hintLevel}/3)` : 'ซ่อนคำใบ้'}
               </button>
 
               {hintLevel >= 1 && (
-                <div className="rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] p-2.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
-                  <strong className="text-[#18181B] dark:text-[#F4F4F5]">ขั้นที่ 1 (หมวดวิชา): </strong>
+                <div className="rounded-lg border border-hairline bg-paper p-2.5 text-xs text-ink-secondary">
+                  <strong className="text-ink">ขั้นที่ 1 (หมวดวิชา): </strong>
                   {question.hints.level1Course}
                 </div>
               )}
 
               {hintLevel >= 2 && (
-                <div className="rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] p-2.5 text-xs space-y-1.5">
-                  <div className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                    ขั้นที่ 2 (มาตราที่เกี่ยวข้อง):
-                  </div>
+                <div className="rounded-lg border border-hairline bg-paper p-2.5 text-xs space-y-1.5">
+                  <div className="font-semibold text-ink">ขั้นที่ 2 (มาตราที่เกี่ยวข้อง):</div>
                   <div className="flex flex-wrap gap-1.5">
                     {question.hints.level2Sections.map((secId) => (
                       <button
                         key={secId}
                         onClick={() => onOpenSection(secId)}
-                        className="px-2 py-0.5 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[11px] font-medium text-[#18181B] dark:text-[#F4F4F5] hover:border-[#8B1E24]"
+                        className="min-h-[32px] px-2.5 py-0.5 rounded-md border border-hairline bg-surface text-xs font-medium text-ink hover:border-accent"
                       >
                         {secId.replace('-', ' ม.')}
                       </button>
@@ -252,10 +256,8 @@ export function DekaQuestionGenerator({
               )}
 
               {hintLevel >= 3 && (
-                <div className="rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] p-2.5 text-xs space-y-1 text-[#52525B] dark:text-[#A1A1AA]">
-                  <div className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
-                    ขั้นที่ 3 (จุดที่ต้องเขียนให้ครบ):
-                  </div>
+                <div className="rounded-lg border border-hairline bg-paper p-2.5 text-xs space-y-1 text-ink-secondary">
+                  <div className="font-semibold text-ink">ขั้นที่ 3 (จุดที่ต้องเขียนให้ครบ):</div>
                   <ul className="list-disc pl-4 space-y-0.5">
                     {question.hints.level3Checklist.map((item, i) => (
                       <li key={i}>{item}</li>
@@ -266,16 +268,14 @@ export function DekaQuestionGenerator({
             </div>
           </div>
 
-          {/* 3-Step Answer Workspace */}
-          <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 space-y-2.5">
+          <div className="rounded-xl border border-hairline bg-surface p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="text-xs font-bold text-[#18181B] dark:text-[#F4F4F5]">
-                ฝึกเขียนตอบ 3 ขั้นตอน
-              </h4>
+              <h4 className="text-xs font-bold text-ink">ฝึกเขียนตอบ 3 ขั้นตอน</h4>
               {connectors.length > 0 && (
                 <button
                   onClick={() => setShowConnectors((s) => !s)}
-                  className="text-[11px] font-semibold text-[#8B1E24] dark:text-[#E06C75] hover:underline"
+                  aria-expanded={showConnectors}
+                  className="min-h-[32px] text-xs font-semibold text-accent hover:underline"
                 >
                   {showConnectors ? 'ซ่อนคำเชื่อม' : '+ ตัวช่วยคำเชื่อม'}
                 </button>
@@ -283,8 +283,8 @@ export function DekaQuestionGenerator({
             </div>
 
             {showConnectors && connectors.length > 0 && (
-              <div className="rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] p-2.5 space-y-1.5">
-                <div className="text-[10px] font-semibold text-[#71717A]">
+              <div className="rounded-lg border border-hairline bg-paper p-2.5 space-y-1.5">
+                <div className="text-[11px] font-semibold text-ink-muted">
                   แตะเพื่อแทรกลงช่องคำตอบ:
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -292,7 +292,7 @@ export function DekaQuestionGenerator({
                     <button
                       key={c.id}
                       onClick={() => insertConnector(c)}
-                      className="px-2 py-1 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] text-[10px] font-medium text-[#18181B] dark:text-[#F4F4F5] text-left hover:border-[#8B1E24]"
+                      className="min-h-[30px] px-2 py-1 rounded-md border border-hairline bg-surface text-[11px] font-medium text-ink text-left hover:border-accent"
                     >
                       + {c.label}
                     </button>
@@ -303,36 +303,40 @@ export function DekaQuestionGenerator({
 
             <textarea
               rows={2}
+              aria-label="วางหลักกฎหมาย"
               value={rule}
               onChange={(e) => setRule(e.target.value)}
               placeholder="1. วางหลักกฎหมาย (อ้างเลขมาตรา + หลักเกณฑ์)..."
-              className="w-full rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#111113] p-2.5 text-xs focus:outline-none focus:border-[#8B1E24]"
+              className="w-full rounded-lg border border-hairline bg-paper p-2.5 text-xs text-ink"
             />
             <textarea
               rows={3}
+              aria-label="วินิจฉัยและปรับบท"
               value={application}
               onChange={(e) => setApplication(e.target.value)}
               placeholder="2. วินิจฉัย / ปรับบท (นำข้อเท็จจริงในโจทย์เข้าองค์ประกอบมาตรา)..."
-              className="w-full rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#111113] p-2.5 text-xs focus:outline-none focus:border-[#8B1E24]"
+              className="w-full rounded-lg border border-hairline bg-paper p-2.5 text-xs text-ink"
             />
             <textarea
               rows={2}
+              aria-label="สรุปผลทางกฎหมาย"
               value={conclusion}
               onChange={(e) => setConclusion(e.target.value)}
               placeholder="3. สรุป (ตอบคำถามโจทย์ฟันธง)..."
-              className="w-full rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#111113] p-2.5 text-xs focus:outline-none focus:border-[#8B1E24]"
+              className="w-full rounded-lg border border-hairline bg-paper p-2.5 text-xs text-ink"
             />
 
             <div className="flex gap-2 pt-1">
               <button
                 onClick={handleSaveDraft}
-                className="flex-1 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] py-2.5 text-xs font-semibold text-white dark:text-[#111113]"
+                className="min-h-[40px] flex-1 rounded-lg bg-ink py-2.5 text-xs font-semibold text-paper"
               >
                 {savedNotice ? 'บันทึกแล้ว' : 'บันทึกคำตอบ'}
               </button>
               <button
                 onClick={() => setShowAnswer((s) => !s)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#8B1E24]/30 bg-white dark:bg-[#18181B] py-2.5 text-xs font-semibold text-[#8B1E24] dark:text-[#E06C75]"
+                aria-expanded={showAnswer}
+                className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-accent/30 bg-surface py-2.5 text-xs font-semibold text-accent"
               >
                 {showAnswer ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
                 {showAnswer ? 'ซ่อนธงคำตอบ' : 'เฉลยธงคำตอบ'}
@@ -340,31 +344,30 @@ export function DekaQuestionGenerator({
             </div>
           </div>
 
-          {/* Model Answer */}
           {showAnswer && (
-            <div className="rounded-xl border border-[#166534]/30 dark:border-emerald-700/40 bg-white dark:bg-[#18181B] p-4 space-y-3">
+            <div className="rounded-xl border border-success/30 bg-surface p-4 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
-                <span className="font-bold text-[#8B1E24] dark:text-[#E06C75]">
+                <span className="font-bold text-accent">
                   คำพิพากษาศาลฎีกาที่ {question.modelAnswer.dekaNo}
                 </span>
-                <span className="font-semibold text-[#166534] dark:text-emerald-400">
+                <span className="tabular-nums font-semibold text-success">
                   ประเมินตนเอง: {checkScore}/3
                 </span>
               </div>
 
-              <div className="text-xs text-[#18181B] dark:text-[#F4F4F5] leading-relaxed">
+              <div className="text-xs text-ink leading-relaxed">
                 <strong>แนววินิจฉัย: </strong>
                 {question.modelAnswer.holding}
               </div>
 
-              <div className="rounded-lg bg-[#FAF9F5] dark:bg-[#222226] p-2.5 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
+              <div className="rounded-lg bg-paper p-2.5 text-xs text-ink-secondary">
                 <strong>ข้อสังเกตห้องสอบ: </strong>
                 {question.modelAnswer.summaryTip}
               </div>
 
               {primarySectionText && (
-                <div className="font-law border-l-2 border-[#E6E3DC] dark:border-[#2A2A2F] pl-3 text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-                  <div className="font-sans font-bold text-[#18181B] dark:text-[#F4F4F5] mb-1">
+                <div className="font-law border-l-2 border-hairline pl-3 text-xs text-ink-secondary leading-relaxed">
+                  <div className="font-sans font-bold text-ink mb-1">
                     ตัวบทหลัก (มาตรา {primarySectionText.section}):
                   </div>
                   {primarySectionText.text}
@@ -376,20 +379,20 @@ export function DekaQuestionGenerator({
                   <button
                     key={secId}
                     onClick={() => onOpenSection(secId)}
-                    className="px-2.5 py-1 rounded-md border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] text-[11px] font-medium text-[#18181B] dark:text-[#F4F4F5]"
+                    className="min-h-[32px] px-2.5 py-1 rounded-md border border-hairline bg-paper text-xs font-medium text-ink"
                   >
                     อ่าน {secId.replace('-', ' ม.')}
                   </button>
                 ))}
               </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-[#E6E3DC] dark:border-[#2A2A2F]">
+              <div className="space-y-2 pt-2 border-t border-hairline">
                 {[
                   'อ้างเลขมาตราหลัก / มาตราพ่วงถูกต้อง',
                   'ปรับข้อเท็จจริงครบตามองค์ประกอบ',
                   'สรุปผลตรงตามแนวคำพิพากษาศาลฎีกา'
                 ].map((label, idx) => (
-                  <label key={idx} className="flex items-center gap-2 text-xs text-[#18181B] dark:text-[#F4F4F5]">
+                  <label key={idx} className="flex items-center gap-2 text-xs text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={checks[idx]}
@@ -398,7 +401,7 @@ export function DekaQuestionGenerator({
                         next[idx] = e.target.checked;
                         setChecks(next);
                       }}
-                      className="rounded accent-[#8B1E24]"
+                      className="rounded accent-accent"
                     />
                     <span>{label}</span>
                   </label>
@@ -407,7 +410,7 @@ export function DekaQuestionGenerator({
 
               <button
                 onClick={handleMarkPassedAndNext}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] py-2.5 text-xs font-semibold text-white dark:text-[#111113]"
+                className="min-h-[40px] w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-semibold text-paper"
               >
                 <Check className="w-4 h-4" strokeWidth={1.5} />
                 บันทึกว่าผ่านข้อนี้ → โจทย์ถัดไป

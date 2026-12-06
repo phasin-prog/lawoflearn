@@ -74,19 +74,14 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#111113] text-[#18181B] dark:text-[#F4F4F5] pb-24">
-      {/* Minimal Editorial Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5]/95 dark:bg-[#111113]/95 backdrop-blur-sm">
+    <div className="min-h-screen bg-paper text-ink pb-24">
+      <header className="sticky top-0 z-30 border-b border-hairline bg-paper/95 backdrop-blur-sm">
         <div className="mx-auto max-w-2xl px-4 py-3 flex items-baseline justify-between gap-3">
           <div className="flex items-baseline gap-2">
-            <h1 className="text-base font-bold tracking-tight text-[#18181B] dark:text-[#F4F4F5]">
-              นิติรามฯ
-            </h1>
-            <span className="text-xs font-medium text-[#8B1E24] dark:text-[#E06C75]">
-              x งานคดี
-            </span>
+            <h1 className="text-base font-bold tracking-tight text-ink">นิติรามฯ</h1>
+            <span className="text-xs font-medium text-accent">x งานคดี</span>
           </div>
-          <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+          <span className="tabular-nums text-[11px] text-ink-muted">
             {catalog
               ? `${catalog.stats.totalSections.toLocaleString()} มาตรา · ${catalog.stats.curatedCases} คดี`
               : 'ออฟไลน์'}
@@ -94,14 +89,16 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="mx-auto max-w-2xl px-4 py-5">
         {error ? (
-          <div className="rounded-xl border border-[#8B1E24]/30 bg-white dark:bg-[#18181B] p-4 text-xs text-[#8B1E24] dark:text-[#E06C75]">
+          <div
+            role="alert"
+            className="rounded-xl border border-accent/30 bg-surface p-4 text-xs text-accent"
+          >
             {error}
           </div>
         ) : !catalog ? (
-          <div className="py-20 text-center text-xs text-[#71717A]">กำลังโหลดฐานข้อมูล...</div>
+          <div className="py-20 text-center text-xs text-ink-muted">กำลังโหลดฐานข้อมูล...</div>
         ) : (
           <>
             {tab === 'courses' && (
@@ -148,8 +145,10 @@ export function App() {
         )}
       </main>
 
-      {/* Minimal Bottom Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5]/95 dark:bg-[#111113]/95 backdrop-blur-sm pb-safe">
+      <nav
+        aria-label="เมนูหลัก"
+        className="fixed bottom-0 inset-x-0 z-40 border-t border-hairline bg-paper/95 backdrop-blur-sm pb-safe"
+      >
         <div className="mx-auto max-w-2xl grid grid-cols-5">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -158,10 +157,9 @@ export function App() {
               <button
                 key={item.key}
                 onClick={() => setTab(item.key)}
-                className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[11px] transition ${
-                  active
-                    ? 'font-semibold text-[#8B1E24] dark:text-[#E06C75]'
-                    : 'font-medium text-[#71717A] dark:text-[#A1A1AA]'
+                aria-current={active ? 'page' : undefined}
+                className={`min-h-[52px] flex flex-col items-center justify-center py-2 gap-1 text-[11px] transition ${
+                  active ? 'font-semibold text-accent' : 'font-medium text-ink-muted'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={active ? 2 : 1.5} />
@@ -172,7 +170,6 @@ export function App() {
         </div>
       </nav>
 
-      {/* Section Detail Sheet */}
       <SectionDetailSheet
         sectionId={activeSectionId}
         fontSize={fontSize}

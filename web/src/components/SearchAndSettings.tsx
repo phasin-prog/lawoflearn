@@ -64,58 +64,63 @@ export function SearchAndSettings({
 
   return (
     <div className="space-y-5">
-      {/* Offline Search */}
-      <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 space-y-3">
-        <label className="text-xs font-bold text-[#18181B] dark:text-[#F4F4F5]">
+      <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
+        <label htmlFor="offline-law-search" className="block text-xs font-bold text-ink">
           ค้นหามาตรา / คำสำคัญ (ออฟไลน์)
         </label>
         <div className="relative">
-          <Search className="w-4 h-4 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
+          <Search
+            className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2"
+            strokeWidth={1.5}
+          />
           <input
+            id="offline-law-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="พิมพ์เลขมาตรา เช่น 420, ๑๓๘๒ หรือคำว่า ครอบครองปรปักษ์..."
-            className="w-full rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#111113] pl-9 pr-3 py-2.5 text-xs text-[#18181B] dark:text-[#F4F4F5] focus:outline-none focus:border-[#8B1E24]"
+            className="w-full rounded-lg border border-hairline bg-paper pl-9 pr-3 py-2.5 text-xs text-ink"
           />
         </div>
 
+        {query.trim() && results.length === 0 && (
+          <div className="rounded-lg border border-hairline bg-paper p-4 text-center text-xs text-ink-muted">
+            ไม่พบมาตราที่ตรงกับ “{query.trim()}” ลองค้นด้วยเลขมาตรา เช่น 420 หรือคำสั้น ๆ
+          </div>
+        )}
+
         {results.length > 0 && (
-          <div className="rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] divide-y divide-[#E6E3DC] dark:divide-[#2A2A2F] max-h-80 overflow-y-auto">
+          <div className="rounded-lg border border-hairline divide-y divide-hairline max-h-80 overflow-y-auto">
             {results.map((r) => (
               <button
                 key={r.id}
                 onClick={() => onOpenSection(r.id)}
-                className="w-full text-left px-3 py-2.5 hover:bg-[#FAF9F5] dark:hover:bg-[#222226]"
+                className="w-full text-left px-3 py-2.5 hover:bg-paper"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#8B1E24] dark:text-[#E06C75]">
+                  <span className="font-bold text-accent">
                     {r.code.toUpperCase()} · มาตรา {r.sec}
                   </span>
                   {r.caseCount > 0 && (
-                    <span className="text-[10px] text-[#71717A]">{r.caseCount} คดี</span>
+                    <span className="tabular-nums text-[11px] text-ink-muted">{r.caseCount} คดี</span>
                   )}
                 </div>
-                <p className="font-law mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA] line-clamp-2">
-                  {r.snippet}
-                </p>
+                <p className="font-law mt-1 text-xs text-ink-secondary line-clamp-2">{r.snippet}</p>
               </button>
             ))}
           </div>
         )}
       </div>
 
-      {/* Display Settings */}
-      <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 space-y-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-          ตั้งค่าการอ่าน
-        </h3>
+      <div className="rounded-xl border border-hairline bg-surface p-4 space-y-4">
+        <h3 className="text-xs font-bold text-ink-muted">ตั้งค่าการอ่าน</h3>
 
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-[#18181B] dark:text-[#F4F4F5]">โหมดสีหน้าจอ</span>
+          <span className="text-xs font-medium text-ink">โหมดสีหน้าจอ</span>
           <button
             onClick={onToggleDark}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] px-3 py-1.5 text-xs font-semibold"
+            aria-pressed={darkMode}
+            className="min-h-[36px] inline-flex items-center gap-1.5 rounded-lg border border-hairline bg-paper px-3 py-1.5 text-xs font-semibold text-ink"
           >
             {darkMode ? <Sun className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Moon className="w-3.5 h-3.5" strokeWidth={1.5} />}
             {darkMode ? 'โหมดกระดาษ' : 'โหมดมืด'}
@@ -124,48 +129,53 @@ export function SearchAndSettings({
 
         <div>
           <div className="flex items-center justify-between text-xs mb-1.5">
-            <span className="font-medium text-[#18181B] dark:text-[#F4F4F5]">ขนาดตัวอักษรตัวบท</span>
-            <span className="font-bold text-[#8B1E24] dark:text-[#E06C75]">{fontSize}px</span>
+            <label htmlFor="law-font-size" className="font-medium text-ink">
+              ขนาดตัวอักษรตัวบท
+            </label>
+            <span className="tabular-nums font-bold text-accent">{fontSize}px</span>
           </div>
           <input
+            id="law-font-size"
             type="range"
             min={14}
             max={22}
             value={fontSize}
             onChange={(e) => onChangeFontSize(Number(e.target.value))}
-            className="w-full accent-[#8B1E24]"
+            className="w-full accent-accent"
           />
         </div>
       </div>
 
-      {/* IndexedDB Backup */}
-      <div className="rounded-xl border border-[#E6E3DC] dark:border-[#2A2A2F] bg-white dark:bg-[#18181B] p-4 space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
-          สำรองข้อมูลส่วนตัว
-        </h3>
-        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+      <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
+        <h3 className="text-xs font-bold text-ink-muted">สำรองข้อมูลส่วนตัว</h3>
+        <p className="text-xs text-ink-secondary leading-relaxed">
           บุ๊กมาร์ก โน้ตย่อ และความคืบหน้าทั้งหมดถูกเก็บในเครื่องคุณ สามารถส่งออกเป็นไฟล์ JSON เพื่อย้ายเครื่องได้
         </p>
         <div className="flex gap-2">
           <button
             onClick={handleExport}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#18181B] dark:bg-[#F4F4F5] py-2.5 text-xs font-semibold text-white dark:text-[#111113]"
+            className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink py-2.5 text-xs font-semibold text-paper"
           >
             <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
             ส่งออก JSON
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E6E3DC] dark:border-[#2A2A2F] bg-[#FAF9F5] dark:bg-[#222226] py-2.5 text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5]"
+            className="min-h-[40px] flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-hairline bg-paper py-2.5 text-xs font-semibold text-ink"
           >
             <Upload className="w-3.5 h-3.5" strokeWidth={1.5} />
             นำเข้า JSON
           </button>
-          <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            aria-label="เลือกไฟล์ JSON สำรองข้อมูล"
+            onChange={handleImport}
+            className="hidden"
+          />
         </div>
-        {backupMsg && (
-          <p className="text-xs font-semibold text-[#166534] dark:text-emerald-400">{backupMsg}</p>
-        )}
+        {backupMsg && <p className="text-xs font-semibold text-success">{backupMsg}</p>}
       </div>
     </div>
   );
