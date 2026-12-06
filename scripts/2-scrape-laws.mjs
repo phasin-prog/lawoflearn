@@ -23,6 +23,34 @@ const DRTHAWIP_BOOKS = {
   ccp: {
     startUrl: 'https://www.drthawip.com/criminalprocedurecode/00',
     pathPrefix: '/criminalprocedurecode/'
+  },
+  constitution: {
+    startUrl: 'https://www.drthawip.com/constitution/002',
+    pathPrefix: '/constitution/'
+  },
+  court: {
+    startUrl: 'https://www.drthawip.com/courtlaw/002',
+    pathPrefix: '/courtlaw/'
+  },
+  district: {
+    startUrl: 'https://www.drthawip.com/districtcourtlaw/002',
+    pathPrefix: '/districtcourtlaw/'
+  },
+  bankruptcy: {
+    startUrl: 'https://www.drthawip.com/bankruptcylaw/002',
+    pathPrefix: '/bankruptcylaw/'
+  },
+  labor: {
+    startUrl: 'https://www.drthawip.com/laborlaw/002',
+    pathPrefix: '/laborlaw/'
+  },
+  consumer: {
+    startUrl: 'https://www.drthawip.com/consumerprotectionlaw/002',
+    pathPrefix: '/consumerprotectionlaw/'
+  },
+  computer: {
+    startUrl: 'https://www.drthawip.com/computerlaw/002',
+    pathPrefix: '/computerlaw/'
   }
 };
 
@@ -222,7 +250,7 @@ async function main() {
   const arg = process.argv.find((a) => a.startsWith('--codes='));
   const targetCodes = arg
     ? arg.replace('--codes=', '').split(',').map((s) => s.trim()).filter(Boolean)
-    : ['ccc', 'pc', 'cpc', 'ccp'];
+    : ['ccc', 'pc', 'cpc', 'ccp', 'constitution', 'court', 'district', 'bankruptcy', 'labor', 'consumer', 'computer'];
 
   await fs.mkdir(LAWS_OUT_DIR, { recursive: true });
 

@@ -50,6 +50,7 @@ async function main() {
             issue: `แนวฎีกาที่ถูกยกอ้างใน${c.docType}`,
             holding: snippet,
             relationType: 'ปรับบทคู่',
+            level: linkedSections.length >= 3 ? 'เนติบัณฑิต' : 'พื้นฐาน',
             sections: [...new Set(linkedSections)],
             courses: [...new Set(c.courses || [])],
             source: 'archive',

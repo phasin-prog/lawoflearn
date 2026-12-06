@@ -13,7 +13,14 @@ const CODE_LABEL: Record<string, string> = {
   ccc: 'ป.พ.พ.',
   pc: 'ป.อ.',
   cpc: 'ป.วิ.พ.',
-  ccp: 'ป.วิ.อ.'
+  ccp: 'ป.วิ.อ.',
+  constitution: 'รธน.',
+  court: 'พระธรรมนูญศาลฯ',
+  district: 'พ.ร.บ.ศาลแขวงฯ',
+  bankruptcy: 'พ.ร.บ.ล้มละลาย',
+  labor: 'แรงงาน',
+  consumer: 'ผู้บริโภค',
+  computer: 'พ.ร.บ.คอมพิวเตอร์'
 };
 
 function formatSectionLabel(sectionId: string): string {
@@ -164,11 +171,17 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
             onChange={(e) => setCodeFilter(e.target.value)}
             className="rounded-lg border border-hairline bg-surface px-2.5 py-2 text-xs font-medium text-ink"
           >
-            <option value="ALL">ทุกประมวล</option>
+            <option value="ALL">ทุกประมวล / พ.ร.บ.</option>
             <option value="ccc">ป.พ.พ.</option>
             <option value="pc">ป.อ.</option>
             <option value="cpc">ป.วิ.พ.</option>
             <option value="ccp">ป.วิ.อ.</option>
+            <option value="court">พระธรรมนูญศาลฯ</option>
+            <option value="district">พ.ร.บ.ศาลแขวงฯ</option>
+            <option value="bankruptcy">พ.ร.บ.ล้มละลาย</option>
+            <option value="labor">กฎหมายแรงงาน</option>
+            <option value="consumer">คุ้มครองผู้บริโภค</option>
+            <option value="computer">พ.ร.บ.คอมพิวเตอร์</option>
           </select>
         </div>
 

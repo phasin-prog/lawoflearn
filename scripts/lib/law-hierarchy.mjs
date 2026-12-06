@@ -23,23 +23,47 @@ export const CODE_META = {
     name: 'ประมวลกฎหมายวิธีพิจารณาความอาญา',
     english: 'Criminal Procedure Code'
   },
-  con: {
-    code: 'con',
+  constitution: {
+    code: 'constitution',
     shortName: 'รธน.',
-    name: 'รัฐธรรมนูญแห่งราชอาณาจักรไทย',
-    english: 'Constitution'
+    name: 'รัฐธรรมนูญแห่งราชอาณาจักรไทย พ.ศ. ๒๕๖๐',
+    english: 'Constitution 2017'
   },
-  ldc: {
-    code: 'ldc',
-    shortName: 'ป.ที่ดิน',
-    name: 'ประมวลกฎหมายที่ดิน',
-    english: 'Land Code'
+  court: {
+    code: 'court',
+    shortName: 'พระธรรมนูญศาลฯ',
+    name: 'พระธรรมนูญศาลยุติธรรม',
+    english: 'Law on Organization of Courts of Justice'
   },
-  rvc: {
-    code: 'rvc',
-    shortName: 'ป.รัษฎากร',
-    name: 'ประมวลรัษฎากร',
-    english: 'Revenue Code'
+  district: {
+    code: 'district',
+    shortName: 'พ.ร.บ.ศาลแขวงฯ',
+    name: 'กฎหมายวิธีพิจารณาความอาญาในศาลแขวง',
+    english: 'District Court Criminal Procedure Act'
+  },
+  bankruptcy: {
+    code: 'bankruptcy',
+    shortName: 'พ.ร.บ.ล้มละลาย',
+    name: 'พระราชบัญญัติล้มละลาย',
+    english: 'Bankruptcy Act'
+  },
+  labor: {
+    code: 'labor',
+    shortName: 'กฎหมายแรงงาน',
+    name: 'กฎหมายคุ้มครองแรงงานและแรงงานสัมพันธ์',
+    english: 'Labor Law'
+  },
+  consumer: {
+    code: 'consumer',
+    shortName: 'คุ้มครองผู้บริโภค',
+    name: 'กฎหมายคุ้มครองผู้บริโภคและวิธีพิจารณาคดีผู้บริโภค',
+    english: 'Consumer Protection Law'
+  },
+  computer: {
+    code: 'computer',
+    shortName: 'พ.ร.บ.คอมพิวเตอร์',
+    name: 'พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์',
+    english: 'Computer Crime Act'
   }
 };
 
@@ -51,9 +75,10 @@ export const RU_COURSES = [
     credits: 2,
     title: 'หลักกฎหมายมหาชน',
     subtitle: 'Principle of Public Law',
-    description: 'แนวคิดพื้นฐานกฎหมายมหาชน รัฐ อำนาจอธิปไตย หลักนิติธรรม และความสัมพันธ์ระหว่างรัฐกับเอกชน',
-    primaryCode: 'con',
-    hotSections: ['con-1', 'con-3', 'con-4', 'con-5', 'con-25', 'con-26', 'con-27'],
+    description: 'แนวคิดพื้นฐานกฎหมายมหาชน รัฐ อำนาจอธิปไตย หลักนิติธรรม รัฐธรรมนูญ และความสัมพันธ์ระหว่างรัฐกับเอกชน',
+    primaryCode: 'constitution',
+    sectionRanges: [{ code: 'constitution', start: 1, end: 279 }],
+    hotSections: ['constitution-1', 'constitution-3', 'constitution-4', 'constitution-5', 'constitution-25', 'constitution-26', 'constitution-27'],
     keywords: ['กฎหมายมหาชน', 'หลักนิติธรรม', 'รัฐธรรมนูญ', 'ปกครอง']
   },
   {
@@ -197,7 +222,7 @@ export const RU_COURSES = [
     subtitle: 'Civil Procedure Law',
     description: 'อำนาจฟ้อง เขตอำนาจศาล คำฟ้อง คำให้การ การขาดนัด อุทธรณ์ ฎีกา และทุเลาการบังคับคดี',
     primaryCode: 'cpc',
-    sectionRanges: [{ code: 'cpc', start: 1, end: 325 }],
+    sectionRanges: [{ code: 'cpc', start: 1, end: 367 }],
     hotSections: [
       'cpc-1', 'cpc-4', 'cpc-18', 'cpc-23', 'cpc-55', 'cpc-142', 'cpc-144', 'cpc-148',
       'cpc-172', 'cpc-177', 'cpc-179', 'cpc-197', 'cpc-223', 'cpc-224', 'cpc-247'
@@ -219,6 +244,61 @@ export const RU_COURSES = [
       'ccp-158', 'ccp-161', 'ccp-162', 'ccp-173', 'ccp-192', 'ccp-193', 'ccp-226'
     ],
     keywords: ['ฟ้องอาญา', 'ไต่สวนมูลฟ้อง', 'หมายจับ', 'ประกันตัว', 'ตั้งทนายขอแรง']
+  }
+];
+
+export const BAR_EXAM_BRANCHES = [
+  {
+    code: 'BAR1',
+    title: 'ขาแพ่ง (กฎหมายแพ่งและพาณิชย์)',
+    subtitle: 'ทรัพย์ หนี้ ละเมิด นิติกรรม สัญญา ครอบครัว มรดก แรงงาน และผู้บริโภค',
+    description: 'ครอบคลุม ป.พ.พ. ทั้ง 6 บรรพ ควบคู่กฎหมายคุ้มครองแรงงานและกฎหมายคุ้มครองผู้บริโภค โดยเน้นฎีกาปรับบทข้ามบรรพและข้อยกเว้นเรื่องบุคคลภายนอกผู้สุจริต',
+    codes: ['ccc', 'labor', 'consumer'],
+    courses: ['LAW1102', 'LAW1103', 'LAW2101', 'LAW2102', 'LAW2103', 'LAW2105'],
+    hotSections: [
+      'ccc-150', 'ccc-155', 'ccc-156', 'ccc-237', 'ccc-420', 'ccc-425', 'ccc-437',
+      'ccc-456', 'ccc-574', 'ccc-653', 'ccc-686', 'ccc-1299', 'ccc-1300', 'ccc-1382',
+      'ccc-1401', 'ccc-1516', 'ccc-1533', 'ccc-1629', 'labor-118', 'consumer-22'
+    ]
+  },
+  {
+    code: 'BAR2',
+    title: 'ขาอาญา (กฎหมายอาญาและกฎหมายพิเศษ)',
+    subtitle: 'ภาคทั่วไป ภาคความผิด และ พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์',
+    description: 'เจาะลึกโครงสร้างความรับผิด กรรมเดียวผิดกฎหมายหลายบท vs ต่างกรรมต่างวาระ ความผิดต่อชีวิตและทรัพย์ และความผิดทางคอมพิวเตอร์',
+    codes: ['pc', 'computer'],
+    courses: ['LAW2106', 'LAW3101'],
+    hotSections: [
+      'pc-59', 'pc-62', 'pc-68', 'pc-69', 'pc-80', 'pc-83', 'pc-84', 'pc-86',
+      'pc-90', 'pc-91', 'pc-264', 'pc-268', 'pc-288', 'pc-290', 'pc-334', 'pc-335',
+      'pc-339', 'pc-341', 'pc-352', 'computer-14'
+    ]
+  },
+  {
+    code: 'BAR3',
+    title: 'ขาวิธีพิจารณาความแพ่ง (วิ.แพ่ง พระธรรมนูญศาล ล้มละลาย)',
+    subtitle: 'ป.วิ.พ. พระธรรมนูญศาลยุติธรรม และ พ.ร.บ.ล้มละลาย',
+    description: 'อำนาจศาลและองค์คณะผู้พิพากษาตามพระธรรมนูญศาลฯ เขตอำนาจศาล คำฟ้อง คำให้การ ขาดนัด ฟ้องซ้ำ-ฟ้องซ้อน อุทธรณ์ ฎีกา และหลักเกณฑ์ขอให้ล้มละลาย',
+    codes: ['cpc', 'court', 'bankruptcy'],
+    courses: ['LAW3104'],
+    hotSections: [
+      'cpc-4', 'cpc-18', 'cpc-55', 'cpc-142', 'cpc-144', 'cpc-148', 'cpc-172',
+      'cpc-177', 'cpc-197', 'cpc-223', 'cpc-247', 'court-16', 'court-17', 'court-24',
+      'court-25', 'court-26', 'bankruptcy-9', 'bankruptcy-10', 'bankruptcy-14'
+    ]
+  },
+  {
+    code: 'BAR4',
+    title: 'ขาวิธีพิจารณาความอาญา (วิ.อาญา ศาลแขวง พระธรรมนูญศาล)',
+    subtitle: 'ป.วิ.อ. กฎหมายศาลแขวง พยานหลักฐาน และพระธรรมนูญศาลยุติธรรม',
+    description: 'ผู้เสียหายโดยนิตินัย อำนาจสอบสวน ศาลแขวง vs ศาลจังหวัด สิทธินำคดีอาญามาฟ้องระงับ คำฟ้องอาญา ม.158(5) พยานบอกเล่า และห้ามพิพากษาเกินคำขอ',
+    codes: ['ccp', 'district', 'court'],
+    courses: ['LAW3105'],
+    hotSections: [
+      'ccp-2', 'ccp-15', 'ccp-28', 'ccp-37', 'ccp-39', 'ccp-78', 'ccp-120',
+      'ccp-158', 'ccp-161', 'ccp-192', 'ccp-226', 'district-7', 'district-9',
+      'district-19', 'district-22', 'court-24', 'court-25'
+    ]
   }
 ];
 
@@ -249,7 +329,18 @@ const FALLBACK_HIERARCHIES = {
     { start: 157, end: 192, book: 'ภาค 3 วิธีพิจารณาในศาลชั้นต้น' },
     { start: 193, end: 225, book: 'ภาค 4 อุทธรณ์และฎีกา' },
     { start: 226, end: 267, book: 'ภาค 5 พยานหลักฐาน และภาค 6 บังคับคดี' }
-  ]
+  ],
+  constitution: [
+    { start: 1, end: 78, book: 'หมวด 1–5 หลักทั่วไป สิทธิเสรีภาพ และแนวนโยบายแห่งรัฐ' },
+    { start: 79, end: 187, book: 'หมวด 6–9 รัฐสภา คณะรัฐมนตรี และศาล' },
+    { start: 188, end: 279, book: 'หมวด 10–16 ศาล องค์กรอิสระ และบทเฉพาะกาล' }
+  ],
+  court: [{ start: 1, end: 100, book: 'พระธรรมนูญศาลยุติธรรม' }],
+  district: [{ start: 1, end: 100, book: 'วิธีพิจารณาความอาญาในศาลแขวง' }],
+  bankruptcy: [{ start: 1, end: 200, book: 'พระราชบัญญัติล้มละลาย' }],
+  labor: [{ start: 1, end: 200, book: 'กฎหมายคุ้มครองแรงงานและแรงงานสัมพันธ์' }],
+  consumer: [{ start: 1, end: 100, book: 'กฎหมายคุ้มครองผู้บริโภค' }],
+  computer: [{ start: 1, end: 100, book: 'พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์' }]
 };
 
 export function getFallbackHierarchy(code, sectionNum) {
@@ -260,7 +351,7 @@ export function getFallbackHierarchy(code, sectionNum) {
       return [r.book];
     }
   }
-  return ['บทบัญญัติอื่น ๆ'];
+  return ['บทบัญญัติหลัก'];
 }
 
 export function getRUCoursesForSection(code, sectionNum) {

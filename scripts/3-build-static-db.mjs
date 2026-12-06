@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { thaiToArabic } from './lib/thai-utils.mjs';
-import { CODE_META, RU_COURSES } from './lib/law-hierarchy.mjs';
+import { BAR_EXAM_BRANCHES, CODE_META, RU_COURSES } from './lib/law-hierarchy.mjs';
 
 const LAWS_DIR = path.resolve('data/laws');
 const CASES_DIR = path.resolve('data/cases');
@@ -214,11 +214,25 @@ async function main() {
     };
   });
 
+  // Enrich Bar Exam branches with live counts
+  const enrichedBarBranches = BAR_EXAM_BRANCHES.map((branch) => {
+    const linkedCases = finalCases.filter((c) =>
+      c.courses.some((cr) => branch.courses.includes(cr))
+    ).length;
+    const linkedSections = searchDocs.filter((d) => branch.codes.includes(d.code)).length;
+    return {
+      ...branch,
+      linkedCasesCount: linkedCases,
+      linkedSectionsCount: linkedSections
+    };
+  });
+
   const outCatalog = {
     generatedAt: new Date().toISOString(),
     codes: lawCatalog.codes,
     shardManifest,
     courses: enrichedCourses,
+    barBranches: enrichedBarBranches,
     stats: {
       totalSections: searchDocs.length,
       totalArchiveFiles: caseStats.totalScanned,

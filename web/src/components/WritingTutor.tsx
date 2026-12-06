@@ -108,6 +108,40 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
             ))}
           </div>
 
+          {kit.pleadingTemplates && kit.pleadingTemplates.length > 0 && (
+            <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
+              <h4 className="text-xs font-bold text-ink">
+                โครงสร้างคำฟ้อง-คำร้อง (สำหรับสอบตั๋วทนาย & งานคดี)
+              </h4>
+              <div className="space-y-3">
+                {kit.pleadingTemplates.map((pl) => (
+                  <div key={pl.id} className="rounded-lg border border-hairline bg-paper p-3 space-y-2">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs font-bold text-ink">{pl.title}</span>
+                      <span className="text-[11px] font-medium text-accent">{pl.examTarget}</span>
+                    </div>
+                    <ul className="space-y-1 text-xs text-ink-secondary list-disc pl-4">
+                      {pl.parts.map((pt, i) => (
+                        <li key={i}>{pt}</li>
+                      ))}
+                    </ul>
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {pl.sections.map((secId) => (
+                        <button
+                          key={secId}
+                          onClick={() => onOpenSection(secId)}
+                          className="min-h-[30px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-accent"
+                        >
+                          อ่าน {secId.replace('-', ' ม.')}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="rounded-xl border border-hairline bg-surface p-4 space-y-3">
             <h4 className="text-xs font-bold text-ink">คำเชื่อมมาตรฐาน (แตะเพื่อคัดลอก)</h4>
             {(['rule', 'fact', 'apply', 'rebut', 'conclude'] as const).map((stage) => (

@@ -104,6 +104,7 @@ export function App() {
             {tab === 'courses' && (
               <CourseRoadmap
                 courses={catalog.courses}
+                barBranches={catalog.barBranches || []}
                 masteredIds={masteredIds}
                 onOpenSection={setActiveSectionId}
                 onFilterCasesByCourse={handleFilterCasesByCourse}

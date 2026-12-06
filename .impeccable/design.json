@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T08:36:00.000Z",
+  "title": "Design System: นิติรามฯ x งานคดี",
+  "extensions": {
+    "colorMeta": {
+      "court-seal-crimson": {
+        "role": "primary",
+        "displayName": "Court-Seal Crimson",
+        "canonical": "#8B1E24",
+        "tonalRamp": ["#3B0A0D", "#591116", "#73171D", "#8B1E24", "#A83238", "#C8565C", "#E06C75", "#F5EBEB"]
+      },
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#FAF9F5",
+        "tonalRamp": ["#111113", "#27272A", "#52525B", "#71717A", "#A1A1AA", "#D4D0C8", "#F3F1EC", "#FAF9F5"]
+      },
+      "charcoal-ink": {
+        "role": "neutral",
+        "displayName": "Charcoal Ink",
+        "canonical": "#18181B",
+        "tonalRamp": ["#09090B", "#18181B", "#27272A", "#3F3F46", "#5C5C66", "#71717A", "#A1A1AA", "#F4F4F5"]
+      }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page-level headings." },
+      "title": { "displayName": "Title", "purpose": "Card titles, course names, and sheet headers." },
+      "statute-body": { "displayName": "Statute Body", "purpose": "Long-form Thai legal code articles and hypothetical prompts." },
+      "body": { "displayName": "Body", "purpose": "Summaries, Deka holdings, and UI descriptions." },
+      "label": { "displayName": "Label", "purpose": "Metadata, tab labels, and section chips." }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Subtle color and border transitions on hover/active."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Crimson Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary study action such as randomizing a Deka exam question.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"16 3 21 3 21 8\"/><line x1=\"4\" y1=\"20\" x2=\"21\" y2=\"3\"/><polyline points=\"21 16 21 21 16 21\"/><line x1=\"15\" y1=\"15\" x2=\"21\" y2=\"21\"/><line x1=\"4\" y1=\"4\" x2=\"9\" y2=\"9\"/></svg><span>สุ่มโจทย์</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 8px 14px; border-radius: 8px; border: none; background: var(--accent, #8B1E24); color: #FFFFFF; font-family: \"IBM Plex Sans Thai\", sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity 0.15s ease; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #8B1E24); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ink Action Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "High-contrast save or completion button.",
+      "html": "<button class=\"ds-btn-ink\">บันทึกโน้ต</button>",
+      "css": ".ds-btn-ink { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 10px 16px; border-radius: 8px; border: none; background: var(--ink, #18181B); color: var(--paper, #FAF9F5); font-family: \"IBM Plex Sans Thai\", sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity 0.15s ease; } .ds-btn-ink:hover { opacity: 0.88; } .ds-btn-ink:focus-visible { outline: 2px solid var(--accent, #8B1E24); outline-offset: 2px; }"
+    },
+    {
+      "name": "Section Reference Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Clickable law section tag used across course cards, Deka maps, and case excerpts.",
+      "html": "<button class=\"ds-chip\">ม.1382</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--hairline, #E6E3DC); background: var(--paper, #FAF9F5); color: var(--ink, #18181B); font-family: \"IBM Plex Sans Thai\", sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: border-color 0.15s ease; } .ds-chip:hover { border-color: var(--accent, #8B1E24); } .ds-chip:focus-visible { outline: 2px solid var(--accent, #8B1E24); outline-offset: 2px; }"
+    },
+    {
+      "name": "Editorial Card",
+      "kind": "card",
+      "refersTo": "card-container",
+      "description": "Flat 1px-bordered reading card on Pure Sheet.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-meta\">LAW2101 · ทรัพย์สิน</div><h4 class=\"ds-card-title\">มาตรา 1382 ครอบครองปรปักษ์</h4><p class=\"ds-card-body\">บุคคลใดครอบครองทรัพย์สินของผู้อื่นไว้โดยความสงบและโดยเปิดเผยด้วยเจตนาเป็นเจ้าของ...</p></article>",
+      "css": ".ds-card { border-radius: 12px; border: 1px solid var(--hairline, #E6E3DC); background: var(--surface, #FFFFFF); padding: 16px; font-family: \"IBM Plex Sans Thai\", sans-serif; } .ds-card-meta { font-size: 11px; font-weight: 700; color: var(--accent, #8B1E24); } .ds-card-title { margin: 4px 0 6px; font-size: 14px; font-weight: 700; color: var(--ink, #18181B); } .ds-card-body { margin: 0; font-family: \"Sarabun\", sans-serif; font-size: 13px; line-height: 1.75; color: var(--ink-secondary, #4B4B53); }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Offline legal search input on Warm Paper.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"พิมพ์เลขมาตรา เช่น 420, ๑๓๘๒...\" />",
+      "css": ".ds-input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--hairline, #E6E3DC); background: var(--paper, #FAF9F5); color: var(--ink, #18181B); font-family: \"IBM Plex Sans Thai\", sans-serif; font-size: 12px; caret-color: var(--accent, #8B1E24); } .ds-input:focus-visible { outline: 2px solid var(--accent, #8B1E24); outline-offset: 2px; }"
+    },
+    {
+      "name": "Underline Tab Bar",
+      "kind": "nav",
+      "description": "Minimal 2px crimson underline tab switcher.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-tab-active\">ผังมาตรา</button><button class=\"ds-tab\">ผังฎีกา</button><button class=\"ds-tab\">เรียงมาตรา</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--hairline, #E6E3DC); font-family: \"IBM Plex Sans Thai\", sans-serif; } .ds-tab { padding: 6px 0 8px; border: none; border-bottom: 2px solid transparent; background: transparent; font-size: 12px; font-weight: 600; color: var(--ink-muted, #5C5C66); cursor: pointer; } .ds-tab-active { border-bottom-color: var(--accent, #8B1E24); color: var(--accent, #8B1E24); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Statute Book",
+    "overview": "The interface is designed as a pocket Thai statute book: calm, unhurried, and built for sustained legal reading and exam recall on mobile devices. Rather than competing for attention with bright dashboards, gradients, or multi-colored status badges, the surface recedes into warm paper and charcoal ink so that statutory text, Supreme Court rulings, and legal phrasing remain the undisputed focal point.",
+    "keyCharacteristics": [
+      "Warm paper canvas (#FAF9F5) paired with crisp white reading sheets (#FFFFFF) and dark charcoal ink (#18181B), with full dark-mode parity (#111113 / #18181B).",
+      "Zero drop shadows, zero gradients, and zero decorative emojis; depth is communicated strictly through 1px hairline borders and surface contrast.",
+      "Dual-font Thai pairing separating clean UI navigation (IBM Plex Sans Thai) from generous, book-grade statutory prose (Sarabun at 1.85 line height).",
+      "Single primary accent (Court-Seal Crimson) reserved for active section numbers, current navigation state, and primary actions."
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "The primary accent (Court-Seal Crimson) is reserved for ≤10% of any given screen—marking active statutory numbers, current tab state, and primary actions. Never introduce competing rainbow badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Semantic Token Rule",
+        "body": "Components reference semantic CSS custom properties (--paper, --surface, --subtle, --hairline, --ink, --accent) rather than raw hex values so light and dark themes switch atomically.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numerals Rule",
+        "body": "Use tabular-nums on all section counts, case counts, progress ratios, and mastery scores so numbers align cleanly across lists.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces remain flat at rest with zero drop shadows. Focus state uses a crisp 2px --accent outline with 2px offset (:focus-visible).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS tokens (--paper, --surface, --hairline, --ink, --accent) for every color assignment.",
+      "Do render statutory articles and exam hypotheticals in .font-law (Sarabun, 1.85 line height) for effortless Thai reading.",
+      "Do preserve min-h-[32px] to min-h-[52px] touch targets and explicit aria-label / role attributes on all controls.",
+      "Do provide helpful empty states with a one-tap filter reset button."
+    ],
+    "donts": [
+      "Don't add gradient backgrounds, gradient text, or drop shadows to cards or banners.",
+      "Don't use emojis (✅, ❌, 💡) or Unicode glyphs in place of Lucide 1.5-stroke icons or plain Thai labels.",
+      "Don't place thick one-sided accent borders on rounded cards (border-t-2 or border-l-2 on rounded-xl).",
+      "Don't add eyebrows/kickers above headings or lock viewport pinch-zoom (user-scalable=no)."
+    ]
+  }
+}

@@ -22,11 +22,24 @@ export interface RUCourse {
   linkedSectionsCount: number;
 }
 
+export interface BarBranch {
+  code: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  codes: string[];
+  courses: string[];
+  hotSections: string[];
+  linkedCasesCount: number;
+  linkedSectionsCount: number;
+}
+
 export interface Catalog {
   generatedAt: string;
   codes: CodeMeta[];
   shardManifest: Record<string, string[]>;
   courses: RUCourse[];
+  barBranches?: BarBranch[];
   stats: {
     totalSections: number;
     totalArchiveFiles: number;
@@ -123,6 +136,7 @@ export interface DekaEntry {
   issue: string;
   holding: string;
   relationType: 'วางหลัก' | 'ข้อยกเว้น' | 'ปรับบทคู่';
+  level?: 'พื้นฐาน' | 'เนติบัณฑิต';
   sections: string[];
   courses: string[];
   source: 'archive' | 'landmark' | 'both';
@@ -172,10 +186,19 @@ export interface LegalGlossaryTerm {
   archiveCount: number;
 }
 
+export interface PleadingTemplate {
+  id: string;
+  title: string;
+  examTarget: string;
+  sections: string[];
+  parts: string[];
+}
+
 export interface WritingKit {
   generatedAt: string;
   essaySteps: EssayStepGuide[];
   connectors: WritingConnector[];
   polishDrills: PolishDrill[];
+  pleadingTemplates?: PleadingTemplate[];
   glossary: LegalGlossaryTerm[];
 }
