@@ -3,6 +3,7 @@ import { Check, Copy, Eye, EyeOff, Search } from 'lucide-react';
 import type { WritingKit } from '../types';
 import { loadWritingKit } from '../lib/dataLoader';
 import { formatLawCode, formatSectionRef, getLawCodeFromSectionId } from '../lib/lawLabels';
+import { handleTabListKeyDown } from '../lib/a11y';
 
 interface WritingTutorProps {
   initialSubTab?: 'guide' | 'polish' | 'glossary';
@@ -84,7 +85,19 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="หมวดติวเขียนตอบ" className="flex gap-4 border-b border-hairline">
+      <div
+        role="tablist"
+        aria-label="หมวดติวเขียนตอบ"
+        onKeyDown={(e) =>
+          handleTabListKeyDown(
+            e,
+            ['guide', 'polish', 'glossary'] as const,
+            subTab,
+            (next) => setSubTab(next)
+          )
+        }
+        className="flex gap-4 overflow-x-auto border-b border-hairline"
+      >
         {[
           { key: 'guide', label: `โครงสร้าง & วลีเชื่อม (${kit.connectors.length})` },
           { key: 'polish', label: `เกลาภาษา (${kit.polishDrills.length})` },
@@ -94,8 +107,9 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
             key={t.key}
             role="tab"
             aria-selected={subTab === t.key}
+            tabIndex={subTab === t.key ? 0 : -1}
             onClick={() => setSubTab(t.key as 'guide' | 'polish' | 'glossary')}
-            className={`min-h-[34px] pb-2 text-xs font-semibold border-b-2 transition ${
+            className={`min-h-[34px] shrink-0 whitespace-nowrap pb-2 text-xs font-semibold border-b-2 transition ${
               subTab === t.key ? 'border-accent text-accent' : 'border-transparent text-ink-muted'
             }`}
           >
@@ -149,7 +163,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                         <button
                           key={secId}
                           onClick={() => onOpenSection(secId)}
-                          className="min-h-[30px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-accent"
+                          className="min-h-[32px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-accent"
                         >
                           อ่าน {formatSectionRef(secId)}
                         </button>
@@ -175,7 +189,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                 <button
                   key={st}
                   onClick={() => setConnectorStageFilter(st)}
-                  className={`min-h-[30px] shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
+                  className={`min-h-[32px] shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
                     connectorStageFilter === st
                       ? 'bg-ink text-paper border-ink'
                       : 'bg-paper text-ink-secondary border-hairline'
@@ -244,7 +258,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                   <span className="font-semibold text-accent">
                     แบบฝึกที่ {idx + 1} · {formatLawCode(lawCode)}
                   </span>
-                  <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                  <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
                     Tag: {d.course}
                   </span>
                 </div>
@@ -347,7 +361,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                   <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-semibold text-accent">{g.category}</span>
-                      <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                      <span className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
                         Tag: {g.course}
                       </span>
                     </div>
@@ -368,7 +382,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                       type="button"
                       onClick={() => copyPhrase(`ex-${g.id}`, g.usageExample)}
                       aria-label={`คัดลอกตัวอย่าง ${g.term}`}
-                      className="min-h-[28px] min-w-[28px] inline-flex items-center justify-center rounded border border-hairline bg-paper text-ink-muted hover:text-accent shrink-0"
+                      className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded border border-hairline bg-paper text-ink-muted hover:text-accent shrink-0"
                     >
                       {copiedId === `ex-${g.id}` ? (
                         <Check className="w-3 h-3 text-success" strokeWidth={1.75} />
@@ -388,7 +402,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                             setCategoryFilter('ALL');
                             setGlossaryQuery(rt.split('(')[0].trim());
                           }}
-                          className="min-h-[30px] px-2 py-0.5 rounded-md border border-hairline bg-paper text-[11px] font-medium text-ink hover:border-accent"
+                          className="min-h-[32px] px-2 py-0.5 rounded-md border border-hairline bg-paper text-[11px] font-medium text-ink hover:border-accent"
                         >
                           {rt}
                         </button>
@@ -402,7 +416,7 @@ export function WritingTutor({ initialSubTab = 'guide', onOpenSection }: Writing
                         <button
                           key={secId}
                           onClick={() => onOpenSection(secId)}
-                          className="min-h-[30px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-semibold text-accent"
+                          className="min-h-[32px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-semibold text-accent"
                         >
                           {formatSectionRef(secId)}
                         </button>

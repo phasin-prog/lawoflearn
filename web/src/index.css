@@ -1,3 +1,4 @@
+@import "./fonts.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -12,7 +13,12 @@
   --ink-muted: #5C5C66;
   --accent: #8B1E24;
   --accent-subtle: #F5EBEB;
+  --on-accent: #FFFFFF;
+  --overlay: rgba(24, 24, 27, 0.42);
   --success: #166534;
+  /* ขนาดตัวบทปรับได้จากหน้าตั้งค่า (14–22px) ใช้ร่วมกันทุกหน้า */
+  --law-font-size: 17px;
+  color-scheme: light;
 }
 
 .dark {
@@ -25,7 +31,10 @@
   --ink-muted: #9898A3;
   --accent: #E06C75;
   --accent-subtle: #2B1A1C;
+  --on-accent: #18181B;
+  --overlay: rgba(0, 0, 0, 0.62);
   --success: #4ADE80;
+  color-scheme: dark;
 }
 
 @theme {
@@ -38,6 +47,8 @@
   --color-ink-muted: var(--ink-muted);
   --color-accent: var(--accent);
   --color-accent-subtle: var(--accent-subtle);
+  --color-on-accent: var(--on-accent);
+  --color-overlay: var(--overlay);
   --color-success: var(--success);
 }
 
@@ -69,6 +80,13 @@
 
 .font-law {
   font-family: "Sarabun", "IBM Plex Sans Thai", sans-serif;
+  font-size: var(--law-font-size);
+}
+
+/* สรุปรายการ/search snippet ที่ต้องคงขนาดกะทัดรัด ไม่กินพื้นที่รายการ */
+.font-law.font-law-snippet {
+  font-size: 0.75rem;
+  line-height: 1.625;
 }
 
 .tabular-nums {

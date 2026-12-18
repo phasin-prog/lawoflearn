@@ -5,6 +5,7 @@ import type {
   LawHierarchy,
   LawSection,
   LegalPhrase,
+  NewLawEntry,
   SearchDoc,
   SectionCaseLink,
   SectionDekaCluster,
@@ -66,6 +67,10 @@ export function loadWritingKit(): Promise<WritingKit> {
 
 export function loadSectionFamilies(): Promise<SectionFamily[]> {
   return fetchJson<SectionFamily[]>('families.json');
+}
+
+export function loadNewLaws(): Promise<NewLawEntry[]> {
+  return fetchJson<NewLawEntry[]>('new-laws.json');
 }
 
 export function loadSectionGuides(): Promise<Record<string, SectionGuide>> {

@@ -210,7 +210,7 @@ export function generateQuestionFromDeka(deka: DekaEntry, variantSeed = 0): Gene
       }
     ],
     hints: {
-      level1Course: `${courseCode} — ${courseName} (แนว${deka.relationType})`,
+      level1Course: `${courseCode} · ${courseName} (แนว${deka.relationType})`,
       level2Sections: deka.sections,
       level3Checklist: checklist
     },
@@ -276,7 +276,7 @@ export function gradeWrittenAnswer(
     ? 'ยังไม่ได้เลือกคำฟันธงเบื้องต้น (0/2)'
     : chosen.isCorrect
       ? 'ฟันธงตรงตามแนวคำพิพากษาศาลฎีกา (+2)'
-      : 'คำฟันธงคลาดเคลื่อนจากแนวคำพิพากษาศาลฎีกา (0/2) — ระวังการปรับบทกลับด้าน';
+      : 'คำฟันธงคลาดเคลื่อนจากแนวคำพิพากษาศาลฎีกา (0/2) · ระวังการปรับบทกลับด้าน';
 
   const totalScore = Math.min(10, ruleScore + applyScore + verdictScore);
 

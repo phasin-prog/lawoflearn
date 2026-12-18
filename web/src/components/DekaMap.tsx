@@ -8,6 +8,7 @@ import {
   LAW_CODE_OPTIONS,
   parseSectionSortKey
 } from '../lib/lawLabels';
+import { handleTabListKeyDown } from '../lib/a11y';
 
 interface DekaMapProps {
   selectedCode: string;
@@ -119,10 +120,18 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
       </div>
 
       <div className="space-y-2.5">
-        <div role="tablist" aria-label="มุมมองผังฎีกา" className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1">
+        <div
+          role="tablist"
+          aria-label="มุมมองผังฎีกา"
+          onKeyDown={(e) =>
+            handleTabListKeyDown(e, ['bySection', 'byDeka'] as const, mapMode, setMapMode)
+          }
+          className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1"
+        >
           <button
             role="tab"
             aria-selected={mapMode === 'bySection'}
+            tabIndex={mapMode === 'bySection' ? 0 : -1}
             onClick={() => setMapMode('bySection')}
             className={`min-h-[34px] py-1.5 rounded-md text-xs font-semibold transition ${
               mapMode === 'bySection' ? 'bg-surface text-ink' : 'text-ink-muted'
@@ -133,6 +142,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
           <button
             role="tab"
             aria-selected={mapMode === 'byDeka'}
+            tabIndex={mapMode === 'byDeka' ? 0 : -1}
             onClick={() => setMapMode('byDeka')}
             className={`min-h-[34px] py-1.5 rounded-md text-xs font-semibold transition ${
               mapMode === 'byDeka' ? 'bg-surface text-ink' : 'text-ink-muted'
@@ -183,7 +193,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
               onClick={() => setSourceFilter(s.key as 'ALL' | 'archive' | 'landmark')}
               className={`min-h-[32px] shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold border ${
                 sourceFilter === s.key
-                  ? 'bg-accent text-white border-accent'
+                  ? 'bg-accent text-on-accent border-accent'
                   : 'bg-surface text-ink-secondary border-hairline'
               }`}
             >
@@ -233,7 +243,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                   {onPracticeSection && (
                     <button
                       onClick={() => onPracticeSection(focusSectionId)}
-                      className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                      className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent"
                     >
                       <PenTool className="w-3.5 h-3.5" strokeWidth={1.5} />
                       สร้างโจทย์จากมาตรานี้
@@ -283,7 +293,7 @@ export function DekaMap({ selectedCode, onOpenSection, onPracticeSection }: Deka
                           <button
                             key={secId}
                             onClick={() => onOpenSection(secId)}
-                            className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
+                            className={`min-h-[32px] px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                               secId === focusSectionId
                                 ? 'bg-ink text-paper border-ink'
                                 : 'bg-paper border-hairline text-ink-secondary'

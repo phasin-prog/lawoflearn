@@ -6,11 +6,15 @@
   "description": "ระบบติว Pre-Degree นิติศาสตร์ ม.รามคำแหง เชื่อมคลังงานคดี (Zero-API Offline PWA)",
   "scripts": {
     "extract:cases": "node scripts/1-extract-cases.mjs",
+    "redact:cases": "node scripts/reredact-cases.mjs",
     "scrape:laws": "node scripts/2-scrape-laws.mjs",
     "build:db": "node scripts/3-build-static-db.mjs",
     "build:dekas": "node scripts/4-extract-dekas.mjs",
     "build:writing": "node scripts/5-build-writing-kit.mjs",
     "build:families": "node scripts/6-build-section-families.mjs",
+    "build:guides": "node scripts/7-build-section-guides.mjs",
+    "verify:data": "node scripts/8-verify-data.mjs",
+    "test": "npm --prefix web run test && npm run verify:data",
     "dev:web": "npm --prefix web run dev",
     "build:web": "npm --prefix web run build"
   },

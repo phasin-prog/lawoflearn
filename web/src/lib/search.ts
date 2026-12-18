@@ -31,10 +31,10 @@ function tokenizeThai(text: string): string[] {
 }
 
 let searchIndex: MiniSearch<SearchDoc> | null = null;
+let searchIndexKey = '';
 
-export function buildSearchIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
-  if (searchIndex) return searchIndex;
-  const ms = new MiniSearch<SearchDoc>({
+function createIndex(): MiniSearch<SearchDoc> {
+  return new MiniSearch<SearchDoc>({
     fields: ['sec', 'secTh', 'snippet', 'code'],
     storeFields: ['id', 'code', 'sec', 'secTh', 'shard', 'snippet', 'courses', 'caseCount'],
     tokenize: tokenizeThai,
@@ -44,15 +44,30 @@ export function buildSearchIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
       boost: { sec: 4, secTh: 4, snippet: 1 }
     }
   });
+}
+
+function getSearchIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> | null {
+  // อย่า cache index ว่าง: ถ้าผู้ใช้พิมพ์ค้นหาก่อน search-docs.json โหลดเสร็จ
+  // (เช่น QuickJumpModal) จะทำให้ค้นตัวบทไม่เจอตลอดทั้งเซสชัน
+  if (docs.length === 0) return null;
+  const key = `${docs.length}:${docs[0]?.id ?? ''}:${docs[docs.length - 1]?.id ?? ''}`;
+  if (searchIndex && searchIndexKey === key) return searchIndex;
+  const ms = createIndex();
   ms.addAll(docs);
   searchIndex = ms;
+  searchIndexKey = key;
   return ms;
+}
+
+export function buildSearchIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
+  return getSearchIndex(docs) ?? createIndex();
 }
 
 export function runSearch(docs: SearchDoc[], query: string, limit = 30): SearchDoc[] {
   const q = normalizeDigits(query.trim());
   if (!q) return [];
-  const ms = buildSearchIndex(docs);
+  const ms = getSearchIndex(docs);
+  if (!ms) return [];
   const results = ms.search(q).slice(0, limit);
   return results.map((r) => ({
     id: r.id,

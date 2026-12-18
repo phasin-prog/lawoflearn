@@ -4,6 +4,7 @@ import type { CodeMeta, LawHierarchy, LawSection } from '../types';
 import { loadHierarchy, loadLawShard } from '../lib/dataLoader';
 import { DekaMap } from './DekaMap';
 import { SectionFamilyMap } from './SectionFamilyMap';
+import { handleTabListKeyDown } from '../lib/a11y';
 
 interface LawBrowserProps {
   codes: CodeMeta[];
@@ -94,7 +95,19 @@ export function LawBrowser({
         <div className="text-xs font-semibold text-ink-secondary truncate">
           {hierarchy?.name || 'กำลังโหลด...'}
         </div>
-        <div role="tablist" aria-label="รูปแบบการแสดงผลประมวลกฎหมาย" className="flex gap-4 overflow-x-auto">
+        <div
+          role="tablist"
+          aria-label="รูปแบบการแสดงผลประมวลกฎหมาย"
+          onKeyDown={(e) =>
+            handleTabListKeyDown(
+              e,
+              ['tree', 'families', 'deka', 'list'] as const,
+              viewMode,
+              (next) => setViewMode(next)
+            )
+          }
+          className="flex gap-4 overflow-x-auto"
+        >
           {[
             { key: 'tree', label: 'ผังมาตรา' },
             { key: 'families', label: 'ตระกูลมาตรา' },
@@ -107,6 +120,7 @@ export function LawBrowser({
                 key={m.key}
                 role="tab"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setViewMode(m.key as 'tree' | 'families' | 'deka' | 'list')}
                 className={`min-h-[32px] shrink-0 pb-1 text-xs font-semibold border-b-2 transition ${
                   active ? 'border-accent text-accent' : 'border-transparent text-ink-muted'
@@ -181,7 +195,7 @@ export function LawBrowser({
                                   <div className="text-xs font-bold text-accent">
                                     มาตรา {s.section}
                                   </div>
-                                  <div className="font-law text-xs text-ink-secondary line-clamp-2 mt-0.5">
+                                  <div className="font-law font-law-snippet text-xs text-ink-secondary line-clamp-2 mt-0.5">
                                     {s.preview}
                                   </div>
                                 </button>
@@ -224,7 +238,7 @@ export function LawBrowser({
                   onClick={() => setSelectedShard(sh)}
                   className={`min-h-[34px] px-2.5 py-1 rounded-md text-xs font-semibold border ${
                     selectedShard === sh
-                      ? 'bg-accent text-white border-accent'
+                      ? 'bg-accent text-on-accent border-accent'
                       : 'bg-surface text-ink-secondary border-hairline'
                   }`}
                 >
@@ -249,9 +263,16 @@ export function LawBrowser({
                     </span>
                   )}
                 </div>
-                <p className="font-law mt-1 text-xs text-ink-secondary line-clamp-2 leading-relaxed">
+                <p className="font-law font-law-snippet mt-1 text-xs text-ink-secondary line-clamp-2 leading-relaxed">
                   {sec.text}
                 </p>
+                {(sec.sourceName || sec.snapshotDate) && (
+                  <p className="tabular-nums mt-1 text-[11px] text-ink-muted">
+                    {sec.sourceName ?? 'ที่มาไม่ระบุ'}
+                    {sec.snapshotDate ? ` · ชุดข้อมูล ${sec.snapshotDate}` : ''}
+                    {sec.isRepealed ? ' · ถูกยกเลิก' : ''}
+                  </p>
+                )}
               </button>
             ))}
           </div>

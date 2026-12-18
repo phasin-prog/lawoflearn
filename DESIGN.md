@@ -12,6 +12,10 @@ colors:
   charcoal-ink: "#18181B"
   slate-ink: "#4B4B53"
   muted-graphite: "#5C5C66"
+  on-accent-light: "#FFFFFF"
+  on-accent-dark: "#18181B"
+  overlay-light: "rgba(24, 24, 27, 0.42)"
+  overlay-dark: "rgba(0, 0, 0, 0.62)"
 typography:
   headline:
     fontFamily: "IBM Plex Sans Thai, system-ui, -apple-system, sans-serif"
@@ -52,7 +56,7 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.court-seal-crimson}"
-    textColor: "{colors.pure-sheet}"
+    textColor: "{colors.on-accent-light}"
     rounded: "{rounded.md}"
     padding: "8px 14px"
   button-ink:
@@ -103,6 +107,8 @@ A quiet, high-contrast paper-and-ink palette anchored by a single crimson accent
 
 ### Primary
 - **Court-Seal Crimson** (`#8B1E24`, dark `#E06C75`): Used for active navigation items, section numbers (`มาตรา ...`), Deka judgment numbers, primary action buttons, and the left reading bar on statutory text.
+- **On Accent** (`--on-accent`: `#FFFFFF` light, `#18181B` dark): Text/icon color placed on Court-Seal Crimson surfaces. Use `text-on-accent` instead of raw white so dark-mode buttons keep ≥4.5:1 contrast (white on `#E06C75` is only 3.2:1).
+- **Overlay** (`--overlay`): Backdrop behind modal sheets and the Quick Jump dialog (`bg-overlay`); use the token instead of raw `bg-black/40`. `theme-color` follows `--paper` (`#FAF9F5` light / `#111113` dark).
 
 ### Neutral
 - **Warm Paper** (`#FAF9F5`, dark `#111113`): Main application background designed to reduce glare during long study sessions.
@@ -128,7 +134,7 @@ A quiet, high-contrast paper-and-ink palette anchored by a single crimson accent
 ### Hierarchy
 - **Headline** (700, `1.25rem` / 20px, line-height `1.3`): Page-level titles such as course roadmap headings.
 - **Title** (700, `0.875rem` / 14px, line-height `1.4`): Course titles, case titles, and section sheet headers.
-- **Statute Body** (400, `1.0625rem` / 17px default adjustable `14–22px`, line-height `1.85`): Legal code articles and hypothetical exam prompts using `.font-law`.
+- **Statute Body** (400, `1.0625rem` / 17px default adjustable `14–22px` via `--law-font-size`, line-height `1.85`): Legal code articles and hypothetical exam prompts using `.font-law`. Using `.font-law` applies the user's font-size setting app-wide; compact list/search snippets add `.font-law-snippet` to stay at 12px.
 - **Body** (400, `0.75rem` / 12px, line-height `1.625`): Case summaries, Deka holdings, and instructional copy.
 - **Label** (600, `0.6875rem` / 11px, line-height `1.3`): Metadata, tab labels, and section chips.
 
@@ -166,7 +172,7 @@ Refined, tactile, and restrained—every interactive control uses minimum `32px�
 
 ### Buttons
 - **Shape:** Gently rounded (`8px` radius).
-- **Primary:** Solid `Court-Seal Crimson` (`#8B1E24`) with white text for primary study actions (`สุ่มโจทย์`, `สร้างโจทย์จากมาตรานี้`).
+- **Primary:** Solid `Court-Seal Crimson` (`#8B1E24`) with `text-on-accent` for primary study actions (`สุ่มโจทย์`, `สร้างโจทย์จากมาตรานี้`).
 - **Ink Action:** Solid `Charcoal Ink` (`#18181B`) with `Warm Paper` text for save/confirm actions (`บันทึกโน้ต`, `จำได้แล้ว`).
 - **Secondary:** `Warm Paper` fill with `1px` `Hairline Stone` border and `Charcoal Ink` text.
 - **Focus:** `2px` solid `--accent` outline with `2px` offset on `:focus-visible`.
@@ -187,14 +193,15 @@ Refined, tactile, and restrained—every interactive control uses minimum `32px�
 - **Focus:** Accent border and `:focus-visible` ring with `--accent` caret color.
 
 ### Navigation
-- **Bottom Bar:** Fixed 5-column mobile bar (`คอร์สติว`, `ประมวล`, `คลังคดี`, `ฝึกสอบ`, `ค้นหา`) with `1.5` stroke Lucide icons (`2.0` when active) and `Court-Seal Crimson` active text (`aria-current="page"`).
+- **Bottom Bar:** Fixed 5-column mobile bar (`ภาพรวม`, `คอร์สติว`, `ประมวล`, `ฝึกสอบ`, `ค้นหา`) with `1.5` stroke Lucide icons (`2.0` when active) and `Court-Seal Crimson` active text (`aria-current="page"`).
 - **Underline Tabs:** `2px` bottom border in `Court-Seal Crimson` for active sub-views (`ผังมาตรา` / `ผังฎีกา` / `เรียงมาตรา`).
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** use semantic CSS tokens (`--paper`, `--surface`, `--hairline`, `--ink`, `--accent`) for every color assignment.
-- **Do** render statutory articles and exam hypotheticals in `.font-law` (`Sarabun`, `1.85` line height) for effortless Thai reading.
+- **Do** render statutory articles and exam hypotheticals in `.font-law` (`Sarabun`, `1.85` line height, inheriting `--law-font-size`) for effortless Thai reading.
+- **Do** use `text-on-accent` (never `text-white`) on accent-filled surfaces so light/dark contrast stays WCAG AA.
 - **Do** preserve `min-h-[32px]` to `min-h-[52px]` touch targets and explicit `aria-label` / `role` attributes on all controls.
 - **Do** provide helpful empty states with a one-tap filter reset button.
 

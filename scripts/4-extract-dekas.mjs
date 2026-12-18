@@ -6,6 +6,7 @@ import { extractSectionCitations } from './lib/legal-parser.mjs';
 import { LANDMARK_DEKAS } from './lib/landmark-dekas.mjs';
 
 const CASES_DIR = path.resolve('data/cases');
+const LAWS_DIR = path.resolve('data/laws');
 const OUT_DEKA_DIR = path.resolve('web/public/db/dekas');
 
 const DEKA_RE = /(?:คำพิพากษา(?:ศาล)?ฎีกาที่|ฎีกาที่)\s*([0-9๐-๙]{1,6}\s*\/\s*[0-9๐-๙]{2,4})/g;
@@ -15,6 +16,21 @@ async function main() {
 
   const casesIndex = JSON.parse(await fs.readFile(path.join(CASES_DIR, 'cases-index.json'), 'utf8'));
   const archiveMap = new Map();
+
+  // ชุด sectionId ที่มีอยู่จริงในตัวบท ใช้ตัดการอ้างอิงที่ parser อ่านโค้ดผิด
+  const lawCatalog = JSON.parse(await fs.readFile(path.join(LAWS_DIR, 'catalog.json'), 'utf8'));
+  const validSectionIds = new Set();
+  for (const c of lawCatalog.codes) {
+    const rawLaw = JSON.parse(await fs.readFile(path.join(LAWS_DIR, `${c.code}.json`), 'utf8'));
+    for (const sec of rawLaw.sections || []) validSectionIds.add(sec.id);
+  }
+  let droppedSectionRefs = 0;
+  const filterSections = (ids) => {
+    const raw = ids || [];
+    const kept = raw.filter((id) => validSectionIds.has(id));
+    droppedSectionRefs += raw.length - kept.length;
+    return [...new Set(kept)];
+  };
 
   for (const c of casesIndex) {
     let mdText = '';
@@ -31,7 +47,10 @@ async function main() {
 
       const cleanPara = redactPII(normalizeThaiText(para)).replace(/^---[\s\S]*?---\s*/, '');
       const paraSections = extractSectionCitations(cleanPara);
-      const linkedSections = paraSections.length > 0 ? paraSections.slice(0, 8) : (c.sections || []).slice(0, 4);
+      const linkedSections =
+        paraSections.length > 0
+          ? filterSections(paraSections).slice(0, 8)
+          : filterSections((c.sections || []).slice(0, 4));
 
       for (const m of matches) {
         const rawNo = thaiToArabic(m[1]).replace(/\s+/g, '');
@@ -85,10 +104,12 @@ async function main() {
     }
   }
 
-  const dekaList = [...mergedMap.values()].sort((a, b) => {
-    const rank = (s) => (s === 'both' ? 3 : s === 'landmark' ? 2 : 1);
-    return b.citationCount - a.citationCount || rank(b.source) - rank(a.source);
-  });
+  const dekaList = [...mergedMap.values()]
+    .map((d) => ({ ...d, sections: filterSections(d.sections).slice(0, 10) }))
+    .sort((a, b) => {
+      const rank = (s) => (s === 'both' ? 3 : s === 'landmark' ? 2 : 1);
+      return b.citationCount - a.citationCount || rank(b.source) - rank(a.source);
+    });
 
   // Build section -> { dekaIds, coSections }
   const secDekaMap = new Map();
@@ -130,7 +151,8 @@ async function main() {
     fromArchiveOnly: dekaList.filter((d) => d.source === 'archive').length,
     fromLandmarkOnly: dekaList.filter((d) => d.source === 'landmark').length,
     inBoth: dekaList.filter((d) => d.source === 'both').length,
-    linkedSections: Object.keys(bySection).length
+    linkedSections: Object.keys(bySection).length,
+    droppedSectionRefs
   });
 }
 

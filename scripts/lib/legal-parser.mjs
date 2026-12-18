@@ -131,7 +131,7 @@ export function extractLegalExcerpts(redactedText = '') {
   const paras = redactedText
     .split(/\n+/)
     .map((p) => p.trim())
-    .filter((p) => p.length >= 100 && p.length <= 900);
+    .filter((p) => p.length >= 100 && p.length <= 900 && !p.startsWith('#'));
 
   const scored = paras.map((p) => {
     let score = 0;

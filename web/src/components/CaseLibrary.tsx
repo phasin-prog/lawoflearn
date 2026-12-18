@@ -3,6 +3,7 @@ import type { CaseEntry } from '../types';
 import { loadCasesIndex } from '../lib/dataLoader';
 import { formatSectionRef } from '../lib/lawLabels';
 import { WritingTutor } from './WritingTutor';
+import { handleTabListKeyDown } from '../lib/a11y';
 
 interface CaseLibraryProps {
   initialCourseFilter?: string;
@@ -34,10 +35,18 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="หมวดคลังความรู้" className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1">
+      <div
+        role="tablist"
+        aria-label="หมวดคลังความรู้"
+        onKeyDown={(e) =>
+          handleTabListKeyDown(e, ['cases', 'phrases'] as const, subTab, setSubTab)
+        }
+        className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1"
+      >
         <button
           role="tab"
           aria-selected={subTab === 'cases'}
+          tabIndex={subTab === 'cases' ? 0 : -1}
           onClick={() => setSubTab('cases')}
           className={`min-h-[36px] rounded-md py-2 text-xs font-semibold transition ${
             subTab === 'cases' ? 'bg-surface text-ink' : 'text-ink-muted'
@@ -48,6 +57,7 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
         <button
           role="tab"
           aria-selected={subTab === 'phrases'}
+          tabIndex={subTab === 'phrases' ? 0 : -1}
           onClick={() => setSubTab('phrases')}
           className={`min-h-[36px] rounded-md py-2 text-xs font-semibold transition ${
             subTab === 'phrases' ? 'bg-surface text-ink' : 'text-ink-muted'
@@ -80,7 +90,7 @@ export function CaseLibrary({ initialCourseFilter = 'ALL', onOpenSection }: Case
                 <span className="font-semibold text-ink">วิชา: {courseFilter}</span>
                 <button
                   onClick={() => setCourseFilter('ALL')}
-                  className="text-accent font-semibold hover:underline"
+                  className="inline-flex min-h-[32px] items-center text-accent font-semibold hover:underline"
                 >
                   ล้างตัวกรอง
                 </button>

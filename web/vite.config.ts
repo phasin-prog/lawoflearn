@@ -12,10 +12,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'นิติรามฯ x งานคดี — ระบบติว Pre-Degree ออฟไลน์',
-        short_name: 'นิติรามฯ x งานคดี',
+        name: 'Law for Learn · ระบบเรียนรู้กฎหมายและฝึกวินิจฉัย ออฟไลน์',
+        short_name: 'Law for Learn',
         description: 'ระบบติว Pre-Degree นิติศาสตร์ ม.รามคำแหง ผังมาตรากฎหมาย และคลังงานคดีจริง แบบ Zero-API',
-        theme_color: '#18181B',
+        theme_color: '#FAF9F5',
         background_color: '#FAF9F5',
         display: 'standalone',
         lang: 'th',
@@ -30,12 +30,13 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {
             urlPattern: /\/db\/.*\.json$/,
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'static-law-db-v2',
+              cacheName: 'static-law-db-v3',
               networkTimeoutSeconds: 3,
               expiration: {
                 maxEntries: 80,

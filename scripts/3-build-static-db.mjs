@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { thaiToArabic } from './lib/thai-utils.mjs';
 import { BAR_EXAM_BRANCHES, CODE_META, RU_COURSES } from './lib/law-hierarchy.mjs';
+import { CODE_PROVENANCE } from './lib/code-provenance.mjs';
+import { NEW_LAWS_2026 } from './lib/new-laws-2026.mjs';
 
 const LAWS_DIR = path.resolve('data/laws');
 const CASES_DIR = path.resolve('data/cases');
@@ -80,6 +82,36 @@ const CURATED_PHRASES = [
   }
 ];
 
+/** ชื่อโฮสต์ของแหล่งต้นทาง (เช่น www.drthawip.com) จาก URL ของมาตรา */
+function sourceNameOf(url) {
+  if (!url) return null;
+  try {
+    return new URL(url).host || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * ข้อมูลที่มา/เวอร์ชันของตัวบท (PRD §4.4, §7.4)
+ * - sourceUrl/sourceName: จากฟิลด์ url ในข้อมูลดิบรายมาตรา (มีจริง)
+ * - effectiveDate/version: ค่าจากข้อมูลดิบรายมาตราเมื่อมีก่อนเสมอ
+ *   มิฉะนั้นใช้ค่าที่คัดสรรระดับฉบับจาก scripts/lib/code-provenance.mjs
+ *   (วันที่ประกาศใช้ฉบับแรก + ป้ายฉบับของทั้งประมวล ไม่ใช่การแต่งวันรายมาตรา)
+ *   ฉบับที่ยังยืนยันวันไม่ได้จะเหลือ null ตามจริง
+ * - snapshotDate: วันที่สร้างชุดข้อมูลสแตติกนี้ (ไม่ใช่ effective date ของกฎหมาย)
+ */
+function provenanceOf(sec, snapshotDate) {
+  const codeLevel = CODE_PROVENANCE[sec.code] || {};
+  return {
+    sourceUrl: sec.url || null,
+    sourceName: sourceNameOf(sec.url),
+    effectiveDate: sec.effectiveDate || codeLevel.effectiveDate || null,
+    version: sec.version || codeLevel.versionLabel || null,
+    snapshotDate
+  };
+}
+
 function getCCCBucket(sectionStr) {
   const n = parseInt(thaiToArabic(sectionStr), 10);
   if (n <= 193) return 'ccc-b1';
@@ -126,22 +158,71 @@ async function main() {
   await fs.mkdir(path.join(OUT_DB_DIR, 'cases'), { recursive: true });
 
   const lawCatalog = JSON.parse(await fs.readFile(path.join(LAWS_DIR, 'catalog.json'), 'utf8'));
-  const casesIndex = JSON.parse(await fs.readFile(path.join(CASES_DIR, 'cases-index.json'), 'utf8'));
-  const sectionToCases = JSON.parse(await fs.readFile(path.join(CASES_DIR, 'section-to-cases.json'), 'utf8'));
+  const rawCasesIndex = JSON.parse(await fs.readFile(path.join(CASES_DIR, 'cases-index.json'), 'utf8'));
+  const rawSectionToCases = JSON.parse(await fs.readFile(path.join(CASES_DIR, 'section-to-cases.json'), 'utf8'));
   const caseStats = JSON.parse(await fs.readFile(path.join(CASES_DIR, 'stats.json'), 'utf8'));
+
+  // โหลดตัวบททั้งหมดก่อน เพื่อสร้างชุด sectionId ที่มีอยู่จริงสำหรับตรวจสอบการอ้างอิงข้ามไฟล์
+  const rawLaws = new Map();
+  const validSectionIds = new Set();
+  for (const cMeta of lawCatalog.codes) {
+    const rawLaw = JSON.parse(await fs.readFile(path.join(LAWS_DIR, `${cMeta.code}.json`), 'utf8'));
+    rawLaws.set(cMeta.code, rawLaw);
+    for (const sec of rawLaw.sections || []) validSectionIds.add(sec.id);
+  }
+
+  const dropped = {
+    relatedSectionRefs: 0,
+    caseSectionRefs: 0,
+    caseBySectionKeys: 0,
+    caseBySectionLinks: 0
+  };
+
+  // ตัดการอ้างมาตราที่ไม่มีอยู่จริงออกจากคดี (เช่น ตัวเลขที่ parser เดาโค้ดผิด)
+  const casesIndex = rawCasesIndex.map((c) => {
+    const raw = c.sections || [];
+    const sections = raw.filter((id) => validSectionIds.has(id));
+    dropped.caseSectionRefs += raw.length - sections.length;
+    return { ...c, sections };
+  });
 
   const searchDocs = [];
   const shardManifest = {};
+  const snapshotDate = new Date().toISOString().slice(0, 10);
+
+  // คัดคดีเข้าคลังก่อน เพื่อให้ by-section / caseCount ชี้เฉพาะคดีที่อยู่ในดัชนีจริง
+  const withSections = casesIndex.filter((c) => c.sections && c.sections.length > 0);
+  const excerptOnly = casesIndex
+    .filter((c) => (!c.sections || c.sections.length === 0) && c.excerpts && c.excerpts.length > 0)
+    .sort((a, b) => (b.excerpts?.length || 0) - (a.excerpts?.length || 0));
+  const curatedCases = [...withSections, ...excerptOnly].slice(0, 800);
+  const finalCases = withSections.length >= 150 ? curatedCases : casesIndex.slice(0, 800);
+  const finalCaseIds = new Set(finalCases.map((c) => c.id));
+
+  const compactBySection = {};
+  for (const [secId, list] of Object.entries(rawSectionToCases)) {
+    if (!validSectionIds.has(secId)) {
+      dropped.caseBySectionKeys += 1;
+      continue;
+    }
+    const before = list.length;
+    const kept = list.filter((l) => finalCaseIds.has(l.id));
+    dropped.caseBySectionLinks += before - kept.length;
+    if (kept.length > 0) compactBySection[secId] = kept.slice(0, 5);
+  }
 
   for (const cMeta of lawCatalog.codes) {
     const code = cMeta.code;
-    const rawLaw = JSON.parse(await fs.readFile(path.join(LAWS_DIR, `${code}.json`), 'utf8'));
+    const rawLaw = rawLaws.get(code);
     const sections = rawLaw.sections || [];
 
     const shards = new Map();
     for (const sec of sections) {
       const shardKey = code === 'ccc' ? getCCCBucket(sec.section) : code;
-      const caseLinks = sectionToCases[sec.id] || [];
+      const caseLinks = compactBySection[sec.id] || [];
+      const rawRelated = sec.relatedSections || [];
+      const relatedSections = rawRelated.filter((id) => validSectionIds.has(id));
+      dropped.relatedSectionRefs += rawRelated.length - relatedSections.length;
       const compactSec = {
         id: sec.id,
         code: sec.code,
@@ -149,11 +230,12 @@ async function main() {
         sectionThai: sec.sectionThai,
         text: sec.text,
         hierarchy: sec.hierarchy || [],
-        relatedSections: sec.relatedSections || [],
+        relatedSections,
         ruCourses: sec.ruCourses || [],
         isRepealed: Boolean(sec.isRepealed),
         caseCount: caseLinks.length,
-        shard: shardKey
+        shard: shardKey,
+        ...provenanceOf(sec, snapshotDate)
       };
 
       if (!shards.has(shardKey)) shards.set(shardKey, []);
@@ -188,19 +270,6 @@ async function main() {
       JSON.stringify({ code, shortName: cMeta.shortName, name: cMeta.name, tree }),
       'utf8'
     );
-  }
-
-  // Curate top 400 richest cases (preferring those with excerpts and section citations)
-  const curatedCases = casesIndex
-    .filter((c) => c.excerpts && c.excerpts.length > 0 && c.sections && c.sections.length > 0)
-    .slice(0, 400);
-
-  // Fallback if fewer than 400 matched strict filter
-  const finalCases = curatedCases.length >= 150 ? curatedCases : casesIndex.slice(0, 400);
-
-  const compactBySection = {};
-  for (const [secId, list] of Object.entries(sectionToCases)) {
-    compactBySection[secId] = list.slice(0, 5);
   }
 
   // Enrich RU courses with live counts
@@ -238,7 +307,7 @@ async function main() {
       totalArchiveFiles: caseStats.totalScanned,
       extractedCases: caseStats.extractedCases,
       curatedCases: finalCases.length,
-      linkedSectionsCount: caseStats.linkedSectionsCount
+      linkedSectionsCount: Object.keys(compactBySection).length
     }
   };
 
@@ -247,11 +316,13 @@ async function main() {
     fs.writeFile(path.join(OUT_DB_DIR, 'cases', 'index.json'), JSON.stringify(finalCases), 'utf8'),
     fs.writeFile(path.join(OUT_DB_DIR, 'cases', 'by-section.json'), JSON.stringify(compactBySection), 'utf8'),
     fs.writeFile(path.join(OUT_DB_DIR, 'phrases.json'), JSON.stringify(CURATED_PHRASES, null, 2), 'utf8'),
-    fs.writeFile(path.join(OUT_DB_DIR, 'search-docs.json'), JSON.stringify(searchDocs), 'utf8')
+    fs.writeFile(path.join(OUT_DB_DIR, 'search-docs.json'), JSON.stringify(searchDocs), 'utf8'),
+    fs.writeFile(path.join(OUT_DB_DIR, 'new-laws.json'), JSON.stringify(NEW_LAWS_2026, null, 2), 'utf8')
   ]);
 
   console.log('=== STATIC DB BUILD COMPLETE ===');
   console.log(outCatalog.stats);
+  console.log('Dropped dangling references:', dropped);
 }
 
 main().catch((err) => {

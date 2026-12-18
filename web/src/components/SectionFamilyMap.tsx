@@ -138,7 +138,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
               onClick={() => setCodeFilter(c.key)}
               className={`min-h-[32px] shrink-0 px-2.5 py-1 rounded-md text-xs font-semibold border ${
                 codeFilter === c.key
-                  ? 'bg-accent text-white border-accent'
+                  ? 'bg-accent text-on-accent border-accent'
                   : 'bg-surface text-ink-secondary border-hairline'
               }`}
             >
@@ -198,7 +198,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                     {active.courses.map((c) => (
                       <span
                         key={c}
-                        className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[10px] font-medium text-ink-secondary"
+                        className="rounded border border-hairline bg-paper px-1.5 py-0.5 text-[11px] font-medium text-ink-secondary"
                       >
                         {c}
                       </span>
@@ -223,7 +223,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                       onClick={() => onOpenSection(active.root.sectionId)}
                       className="rounded-lg border border-accent bg-accent/10 px-3.5 py-2 text-center hover:bg-accent/15 transition"
                     >
-                      <div className="text-[10px] font-semibold text-accent">{active.root.role}</div>
+                      <div className="text-[11px] font-semibold text-accent">{active.root.role}</div>
                       <div className="text-xs font-bold text-ink">{active.root.label}</div>
                     </button>
 
@@ -252,7 +252,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                           key={`map-${br.groupName}`}
                           className="rounded-lg border border-hairline bg-paper p-2.5 space-y-1.5"
                         >
-                          <div className="text-[10px] font-semibold text-accent">{br.relation}</div>
+                          <div className="text-[11px] font-semibold text-accent">{br.relation}</div>
                           <div className="text-[11px] font-bold text-ink leading-snug">
                             {br.groupName}
                           </div>
@@ -262,7 +262,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                                 key={`chip-${node.sectionId}`}
                                 type="button"
                                 onClick={() => onOpenSection(node.sectionId)}
-                                className="min-h-[26px] px-1.5 py-0.5 rounded border border-hairline bg-surface text-[10px] font-medium text-ink hover:border-accent"
+                                className="min-h-[32px] px-1.5 py-0.5 rounded border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-accent"
                               >
                                 {formatSectionRef(node.sectionId)}
                               </button>
@@ -291,7 +291,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                   {onPracticeSection && (
                     <button
                       onClick={() => onPracticeSection(active.root.sectionId)}
-                      className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                      className="min-h-[34px] inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent"
                     >
                       <PenTool className="w-3.5 h-3.5" strokeWidth={1.5} />
                       ฝึกโจทย์ตระกูลนี้
@@ -363,7 +363,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                             <button
                               key={secId}
                               onClick={() => onOpenSection(secId)}
-                              className="min-h-[30px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-accent"
+                              className="min-h-[32px] px-2 py-0.5 rounded-md border border-hairline bg-surface text-[11px] font-medium text-ink hover:border-accent"
                             >
                               {formatSectionRef(secId)}
                             </button>
@@ -405,7 +405,7 @@ export function SectionFamilyMap({ onOpenSection, onPracticeSection }: SectionFa
                   <div className="space-y-1.5">
                     {active.linkedDekas.map((d) => (
                       <div key={d.id} className="text-xs text-ink-secondary">
-                        <span className="font-bold text-accent">ฎีกาที่ {d.dekaNo}</span> — {d.title}
+                        <span className="font-bold text-accent">ฎีกาที่ {d.dekaNo}</span> · {d.title}
                       </div>
                     ))}
                   </div>

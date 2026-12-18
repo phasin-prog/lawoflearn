@@ -61,6 +61,40 @@ export function getLawCodeFromSectionId(sectionId: string): string {
   return idx === -1 ? sectionId : sectionId.slice(0, idx);
 }
 
+/**
+ * แปลงข้อความอ้างมาตราที่ผู้ใช้พิมพ์เป็นรหัสมาตรา เช่น
+ * "ป.พ.พ. 1382" -> "ccc-1382", "ป.อ. ม.157" -> "pc-157", "ccc-1382" -> "ccc-1382"
+ * รองรับเลขอารบิกและเลขไทย รวมถึงมาตรา /ทวิ ตรี จัตวา คืน null ถ้าอ่านไม่ได้
+ */
+export function parseThaiSectionRef(input: string): string | null {
+  const normalized = input
+    .trim()
+    .replace(/[๐-๙]/g, (d) => THAI_TO_ARABIC[d] ?? d)
+    .replace(/\s+/g, ' ');
+
+  // รูปแบบรหัสเดิม เช่น ccc-1382 (ประมวลฝั่งซ้ายต้องเป็นรหัสที่รู้จัก)
+  const rawMatch = normalized.match(/^([a-z]+)-(.+)$/i);
+  if (rawMatch) {
+    const code = rawMatch[1].toLowerCase();
+    const rest = rawMatch[2].trim();
+    if (code in LAW_CODE_LABELS && rest) return `${code}-${rest}`;
+    return null;
+  }
+
+  // รูปแบบตัวย่อไทย เรียงตัวย่อที่ยาวกว่าก่อน (เช่น ป.วิ.พ. ต้องลองก่อน ป.พ.พ.)
+  const abbrevs = Object.entries(LAW_CODE_LABELS).sort((a, b) => b[1].length - a[1].length);
+  for (const [code, label] of abbrevs) {
+    if (!normalized.startsWith(label)) continue;
+    const after = normalized
+      .slice(label.length)
+      .trim()
+      .replace(/^(?:ม\.|มาตรา)\s*/, '');
+    const num = after.match(/^(\d+(?:\/\d+)?(?:ทวิ|ตรี|จัตวา)?)/);
+    return num ? `${code}-${num[1]}` : null;
+  }
+  return null;
+}
+
 const THAI_TO_ARABIC: Record<string, string> = {
   '๐': '0',
   '๑': '1',

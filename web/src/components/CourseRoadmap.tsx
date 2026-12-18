@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { BarBranch, RUCourse } from '../types';
+import { handleTabListKeyDown } from '../lib/a11y';
 
 interface CourseRoadmapProps {
   courses: RUCourse[];
@@ -41,10 +42,16 @@ export function CourseRoadmap({
         </div>
 
         {barBranches.length > 0 && (
-          <div role="tablist" aria-label="เลือกระดับหลักสูตร" className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1">
+          <div
+            role="tablist"
+            aria-label="เลือกระดับหลักสูตร"
+            onKeyDown={(e) => handleTabListKeyDown(e, ['ru', 'bar'] as const, track, setTrack)}
+            className="grid grid-cols-2 gap-1.5 rounded-lg bg-subtle p-1"
+          >
             <button
               role="tab"
               aria-selected={track === 'ru'}
+              tabIndex={track === 'ru' ? 0 : -1}
               onClick={() => setTrack('ru')}
               className={`min-h-[36px] rounded-md py-1.5 text-xs font-semibold transition ${
                 track === 'ru' ? 'bg-surface text-ink' : 'text-ink-muted'
@@ -55,6 +62,7 @@ export function CourseRoadmap({
             <button
               role="tab"
               aria-selected={track === 'bar'}
+              tabIndex={track === 'bar' ? 0 : -1}
               onClick={() => setTrack('bar')}
               className={`min-h-[36px] rounded-md py-1.5 text-xs font-semibold transition ${
                 track === 'bar' ? 'bg-surface text-ink' : 'text-ink-muted'

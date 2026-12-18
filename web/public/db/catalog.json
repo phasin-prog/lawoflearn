@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T09:13:01.728Z",
+  "generatedAt": "2026-12-18T18:02:01.108Z",
   "codes": [
     {
       "code": "ccc",
@@ -163,7 +163,7 @@
         "รัฐธรรมนูญ",
         "ปกครอง"
       ],
-      "linkedCasesCount": 45,
+      "linkedCasesCount": 66,
       "linkedSectionsCount": 279
     },
     {
@@ -201,7 +201,7 @@
         "ภูมิลำเนา",
         "นิติบุคคล"
       ],
-      "linkedCasesCount": 200,
+      "linkedCasesCount": 388,
       "linkedSectionsCount": 148
     },
     {
@@ -255,7 +255,7 @@
         "แสดงเจตนา",
         "อายุความ"
       ],
-      "linkedCasesCount": 200,
+      "linkedCasesCount": 408,
       "linkedSectionsCount": 121
     },
     {
@@ -300,7 +300,7 @@
         "โฉนด",
         "ทรัพยสิทธิ"
       ],
-      "linkedCasesCount": 111,
+      "linkedCasesCount": 235,
       "linkedSectionsCount": 137
     },
     {
@@ -346,7 +346,7 @@
         "เจ้าหนี้",
         "ลูกหนี้"
       ],
-      "linkedCasesCount": 140,
+      "linkedCasesCount": 302,
       "linkedSectionsCount": 260
     },
     {
@@ -393,7 +393,7 @@
         "ค้ำประกัน",
         "จำนอง"
       ],
-      "linkedCasesCount": 206,
+      "linkedCasesCount": 431,
       "linkedSectionsCount": 402
     },
     {
@@ -467,7 +467,7 @@
         "พินัยกรรม",
         "ผู้จัดการมรดก"
       ],
-      "linkedCasesCount": 54,
+      "linkedCasesCount": 133,
       "linkedSectionsCount": 372
     },
     {
@@ -511,7 +511,7 @@
         "ตัวการ",
         "ผู้สนับสนุน"
       ],
-      "linkedCasesCount": 227,
+      "linkedCasesCount": 355,
       "linkedSectionsCount": 111
     },
     {
@@ -558,7 +558,7 @@
         "ทำร้ายร่างกาย",
         "หมิ่นประมาท"
       ],
-      "linkedCasesCount": 120,
+      "linkedCasesCount": 197,
       "linkedSectionsCount": 337
     },
     {
@@ -673,7 +673,7 @@
         "ฎีกา",
         "ทุเลาการบังคับคดี"
       ],
-      "linkedCasesCount": 195,
+      "linkedCasesCount": 465,
       "linkedSectionsCount": 474
     },
     {
@@ -716,7 +716,7 @@
         "ประกันตัว",
         "ตั้งทนายขอแรง"
       ],
-      "linkedCasesCount": 81,
+      "linkedCasesCount": 158,
       "linkedSectionsCount": 323
     },
     {
@@ -905,7 +905,7 @@
         "labor-118",
         "consumer-22"
       ],
-      "linkedCasesCount": 314,
+      "linkedCasesCount": 679,
       "linkedSectionsCount": 2204
     },
     {
@@ -943,7 +943,7 @@
         "pc-352",
         "computer-14"
       ],
-      "linkedCasesCount": 240,
+      "linkedCasesCount": 399,
       "linkedSectionsCount": 483
     },
     {
@@ -980,7 +980,7 @@
         "bankruptcy-10",
         "bankruptcy-14"
       ],
-      "linkedCasesCount": 195,
+      "linkedCasesCount": 465,
       "linkedSectionsCount": 883
     },
     {
@@ -1015,15 +1015,15 @@
         "court-24",
         "court-25"
       ],
-      "linkedCasesCount": 81,
+      "linkedCasesCount": 158,
       "linkedSectionsCount": 389
     }
   ],
   "stats": {
     "totalSections": 4204,
-    "totalArchiveFiles": 8318,
-    "extractedCases": 3059,
-    "curatedCases": 349,
-    "linkedSectionsCount": 363
+    "totalArchiveFiles": 8361,
+    "extractedCases": 3847,
+    "curatedCases": 800,
+    "linkedSectionsCount": 388
   }
 }

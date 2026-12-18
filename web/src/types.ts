@@ -20,6 +20,12 @@ export interface RUCourse {
   keywords: string[];
   linkedCasesCount: number;
   linkedSectionsCount: number;
+  /** หมวดวิชา (เฉพาะรายวิชาที่ผู้ใช้สร้างเองในเครื่อง) */
+  category?: string;
+  /** วิชาบังคับก่อน (เฉพาะรายวิชาที่ผู้ใช้สร้างเอง) */
+  prerequisite?: string;
+  /** เป็นรายวิชาที่ผู้ใช้เพิ่มเอง ไม่ใช่จากแคตตาล็อกหลักสูตร */
+  isCustom?: boolean;
 }
 
 export interface BarBranch {
@@ -61,6 +67,16 @@ export interface LawSection {
   isRepealed: boolean;
   caseCount: number;
   shard: string;
+  /** URL ต้นทางของตัวบทมาตรานี้ (จากแหล่งข้อมูลดิบ) หรือ null ถ้าไม่ทราบ */
+  sourceUrl?: string | null;
+  /** โฮสต์ของแหล่งต้นทาง เช่น www.drthawip.com */
+  sourceName?: string | null;
+  /** วันที่ประกาศใช้ฉบับแรกของกฎหมายฉบับนั้น (ระดับประมวล ไม่ใช่วันแก้ไขรายมาตรา) */
+  effectiveDate?: string | null;
+  /** ป้ายฉบับ/ประวัติประกาศใช้ของกฎหมายฉบับนั้น */
+  version?: string | null;
+  /** วันที่สร้างชุดข้อมูลสแตติกนี้ (YYYY-MM-DD) · ไม่ใช่วันมีผลของกฎหมาย */
+  snapshotDate?: string | null;
 }
 
 export interface HierarchySectionItem {
@@ -241,6 +257,19 @@ export interface SectionFamily {
   linkedDekas: { id: string; dekaNo: string; title: string }[];
   linkedCasesCount: number;
   ruExamPatterns?: RUExamPattern[];
+}
+
+/** กฎหมายใหม่ที่ประกาศในปี พ.ศ. 2569 (สร้างตอน build จาก scripts/lib/new-laws-2026.mjs) */
+export interface NewLawEntry {
+  name: string;
+  promulgatedDate: string;
+  effectiveDate: string;
+  effectiveNote: string;
+  summary: string;
+  sourceName: string;
+  sourceUrl: string;
+  relatedCourses: string[];
+  barBranches: string[];
 }
 
 export interface SectionGuide {

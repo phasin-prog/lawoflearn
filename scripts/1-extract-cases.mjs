@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import mammoth from 'mammoth';
 import pLimit from 'p-limit';
 import { normalizeThaiText } from './lib/thai-utils.mjs';
-import { redactPII } from './lib/redact.mjs';
+import { redactCaseTitle, redactPII } from './lib/redact.mjs';
 import { classifyDocType, extractSectionCitations, mapToRUCourses, extractLegalExcerpts } from './lib/legal-parser.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -114,9 +114,10 @@ async function main() {
           if (norm.length < 150) return;
 
           const redacted = redactPII(norm);
-          const safeTitle = redactPII(path.basename(file.name, file.ext));
-          const category = relPath.split(path.sep)[0] || 'ทั่วไป';
-          const docType = classifyDocType(file.name, redacted);
+          const safeTitle = redactCaseTitle(path.basename(file.name, file.ext));
+          const docType = classifyDocType(safeTitle, redacted);
+          // ไม่เก็บชื่อโฟลเดอร์/ชื่อไฟล์ต้นทาง (อาจมีชื่อบุคคลหรือเลขคดี) ลงใน category
+          const category = docType;
           const sections = extractSectionCitations(redacted);
           const courses = mapToRUCourses(file.name, redacted, sections);
           const excerpts = extractLegalExcerpts(redacted);
@@ -181,6 +182,14 @@ async function main() {
   const secMapObj = {};
   for (const [secId, list] of sectionToCases.entries()) {
     secMapObj[secId] = list.slice(0, 15);
+  }
+
+  // ลบไฟล์ .md ที่ไม่ได้ถูกสร้างในการรันครั้งนี้ เพื่อไม่ให้มีไฟล์เก่าค้างในดัชนี
+  const writtenMd = new Set(casesIndex.map((c) => `${c.id}.md`));
+  for (const f of await fs.readdir(OUT_MD_DIR)) {
+    if (f.endsWith('.md') && !writtenMd.has(f)) {
+      await fs.unlink(path.join(OUT_MD_DIR, f));
+    }
   }
 
   const stats = {
